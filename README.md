@@ -2,7 +2,7 @@
 
 Неофициальный сайт игроков браузерной MMORPG [Arena Online 2D](https://arena2d.ru/): бестиарий с поиском, карта мира и новости сообщества.
 
-Сайт открывается по адресу: https://burningarena.github.io/arena2d-site/
+Сайт открывается по адресу: https://arena2d-fans.ru/
 
 ## Как добавить новость
 
