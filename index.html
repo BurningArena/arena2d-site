@@ -286,7 +286,7 @@ tr.loot td{background:var(--glass)}
 .foot nav{display:flex;gap:18px;flex-wrap:wrap}
 </style>
 <footer class="foot"><div class="wrap">
-  <span>Неофициальный фан-сайт игроков Arena Online 2D. Игра и все права на неё принадлежат её авторам. Официальный сайт игры — <a href="https://arena2d.ru/">arena2d.ru</a>.</span>
+  <span>Неофициальный фан-сайт игроков Arena Online 2D. Игра и все права на неё принадлежат её авторам. Официальный сайт игры — <a href="https://arena2d.ru/">arena2d.ru</a>. Сайт использует Яндекс Метрику для подсчёта посещений.</span>
   <nav><a href="https://arena2d.ru/docs/terms.html">Соглашение</a><a href="https://arena2d.ru/docs/privacy.html">Конфиденциальность</a><a href="https://arena2d.ru/">Играть</a></nav>
 </div></footer>
 
@@ -335,5 +335,27 @@ const snowRO=new ResizeObserver(size);snowRO.observe(cv);size();tick();
 }
 </script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+/* Яндекс Метрика. Впишите номер счётчика вместо null, например: const METRIKA_ID = 12345678; */
+const METRIKA_ID = null;
+{
+  if (METRIKA_ID) {
+    (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+    for (var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+    (window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+    ym(METRIKA_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});
+  }
+  const goal=(name,params)=>{try{if(METRIKA_ID&&window.ym)ym(METRIKA_ID,'reachGoal',name,params)}catch(e){}};
+  const where=el=>el.closest('.top')?'шапка':el.closest('.hero')?'первый экран':el.closest('.final')?'финал':el.closest('.steps')||el.closest('section')&&el.closest('section').querySelector('.steps')?'шаги':'другое';
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]');
+    if(a){const h=a.getAttribute('href');
+      if(/^https:\/\/arena2d\.ru\/?$/.test(h))goal('play_click',{place:where(a)});
+      else if(h.includes('arena2d-map'))goal('map_open');}
+    const s=e.target.closest('details.db>summary');if(s)goal('bestiary_open');
+  });
+}
+</script>
 </body>
 </html>
