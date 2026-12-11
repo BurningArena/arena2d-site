@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://arena2d-fans.ru/sitemap.xml
