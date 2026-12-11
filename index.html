@@ -263,6 +263,13 @@ tr.loot td{background:var(--glass)}
 .news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .post{border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .post time{font-size:14px;color:var(--muted)}.post h3{font-size:19px;font-weight:600}.post p{margin:0;color:var(--muted)}
+.news{align-items:start}
+.post ul{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.post li::marker{color:var(--red2)}
+.post details summary{cursor:pointer;color:var(--red2);font-weight:600;list-style:none;margin-top:4px}
+.post details summary::-webkit-details-marker{display:none}
+.post details[open] summary{margin-bottom:4px}
+.post details ul{margin-top:4px}
 .post .k{align-self:flex-start;font-size:13px;font-weight:800;color:var(--red2)}
 .nhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 @media(max-width:860px){.news{grid-template-columns:1fr}}
@@ -332,7 +339,9 @@ document.querySelector('#tbl thead').addEventListener('click',e=>{const b=e.targ
 $('rows').addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;const id=b.dataset.id;open.has(id)?open.delete(id):open.add(id);render()});
 render();
 const NEWS_FALLBACK=[{"date": "2026-12-11", "tag": "Бестиарий", "title": "Бестиарий полностью обновлён", "text": "Здоровье всех монстров в бестиарии обновлено."}, {"date": "2026-12-11", "tag": "Сайт", "title": "Открылся фан-сайт игроков", "text": "Здесь собрано всё полезное об Arena Online 2D: бестиарий с поиском, карта мира и новости сообщества."}, {"date": "2026-12-09", "tag": "Карта", "title": "Карта ресурсов и монстров", "text": "На одной карте — все деревья, рудники, места появления монстров и границы локаций."}];
-const showNews=list=>{$('newsList').innerHTML=list.slice(0,6).map(n=>`<article class="post"><span class="k">${esc(n.tag||'')}</span><time datetime="${esc(n.date)}">${esc(new Date(n.date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}))}</time><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p></article>`).join('')};
+const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+const items=a=>{if(!Array.isArray(a)||!a.length)return'';const N=5;if(a.length<=N+1)return li(a);const r=a.length-N;return li(a.slice(0,N))+`<details><summary>Ещё ${r} ${r%10==1&&r%100!=11?'изменение':r%10>=2&&r%10<=4&&(r%100<10||r%100>=20)?'изменения':'изменений'} ↓</summary>${li(a.slice(N))}</details>`};
+const showNews=list=>{$('newsList').innerHTML=list.slice(0,6).map(n=>`<article class="post"><span class="k">${esc(n.tag||'')}</span><time datetime="${esc(n.date)}">${esc(new Date(n.date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}))}</time><h3>${esc(n.title)}</h3>${n.text?`<p>${esc(n.text)}</p>`:''}${items(n.items)}</article>`).join('')};
 showNews(NEWS_FALLBACK);
 fetch('news.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length)showNews(j.sort((a,b)=>b.date.localeCompare(a.date)))}).catch(()=>{});
 const cv=$('snow'),cx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let fl=[];
