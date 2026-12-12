@@ -59,15 +59,15 @@
   document.addEventListener('keydown', function (e) { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); } });
 
   /* ---------- сообщить об ошибке ---------- */
-  var REPORT = { mail: '', link: '' }; // куда отправлять: почта и/или ссылка (VK, Telegram)
+  var REPORT = { mail: '', link: 'https://vk.me/join/NVCnqEC6NfPI6hRzASA8z0_OZMQvgGF81BE=' }; // куда отправлять: почта и/или ссылка (VK, Telegram)
   var rv;
   function openReport() {
     if (!rv) {
       rv = document.createElement('div'); rv.className = 'sov'; rv.setAttribute('role', 'dialog'); rv.setAttribute('aria-modal', 'true'); rv.setAttribute('aria-label', 'Сообщить об ошибке');
-      rv.innerHTML = '<form class="sbox rbox"><h2>Нашли ошибку?</h2><p class="muted">Неверное здоровье, нет нужной добычи, монстр живёт в другом месте — напишите, и мы поправим.</p>'
+      rv.innerHTML = '<form class="sbox rbox"><h2>Нашли ошибку?</h2><p class="muted">Неверное здоровье, нет нужной добычи, монстр живёт в другом месте — напишите, и мы поправим. Сообщение уйдёт в наш чат ВКонтакте.</p>'
         + '<label class="fld"><span>Что не так или что добавить</span><textarea required rows="5" placeholder="Например: у Серого волка 230 HP, а не 217"></textarea></label>'
         + '<label class="fld"><span>Ваш ник в игре (необязательно)</span><input type="text" maxlength="40"></label>'
-        + '<div class="rbtn"><button type="submit" class="btn hot">Отправить</button><button type="button" class="btn rx">Отмена</button></div><p class="rmsg muted" aria-live="polite"></p></form>';
+        + '<div class="rbtn"><button type="submit" class="btn hot">Отправить во ВКонтакте</button><button type="button" class="btn rx">Отмена</button></div><p class="rmsg muted" aria-live="polite"></p></form>';
       document.body.appendChild(rv);
       var fm = rv.querySelector('form'), ta = rv.querySelector('textarea'), nk = rv.querySelector('input'), msg = rv.querySelector('.rmsg');
       rv.addEventListener('click', function (e) { if (e.target === rv || e.target.closest('.rx')) closeReport(); });
@@ -77,7 +77,7 @@
         var text = 'Страница: ' + location.href.split('#')[0] + '\n' + (nk.value.trim() ? 'Ник: ' + nk.value.trim() + '\n' : '') + '\n' + ta.value.trim();
         goal('report_sent');
         if (REPORT.mail) { location.href = 'mailto:' + REPORT.mail + '?subject=' + encodeURIComponent('Поправка: ' + document.title.split(' — ')[0]) + '&body=' + encodeURIComponent(text); msg.textContent = 'Открываем почту… Если ничего не произошло, напишите на ' + REPORT.mail; return; }
-        if (REPORT.link) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { msg.textContent = 'Текст скопирован — вставьте его в открывшийся чат.'; }, function () { msg.textContent = 'Скопируйте текст из поля и вставьте в чат.'; }); window.open(REPORT.link, '_blank', 'noopener'); return; }
+        if (REPORT.link) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { msg.textContent = 'Текст скопирован. В открывшемся чате ВКонтакте вставьте его в сообщение и отправьте.'; }, function () { msg.textContent = 'Скопируйте текст из поля и отправьте его в открывшийся чат ВКонтакте.'; }); window.open(REPORT.link, '_blank', 'noopener'); return; }
         msg.textContent = 'Спасибо!';
       });
     }
