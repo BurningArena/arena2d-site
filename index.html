@@ -50,11 +50,12 @@ a{color:inherit}
 .nav a{white-space:nowrap;padding:10px 14px;border-radius:999px;text-decoration:none;color:#c9dcd7;font-weight:600;font-size:15px}
 .nav a:hover{background:rgba(214,238,245,.1);color:#fff}
 .bar .btn{min-height:44px;padding:0 20px}
-@media(max-width:760px){.nav{display:none}.bar .btn{margin-left:auto}}
+@media(max-width:1060px){.nav a[href="#vets"],.nav a[href="/locations/"]{display:none}}@media(max-width:760px){.nav{display:none}.sbtn{margin-left:auto}}
 </style>
 <header class="top"><div class="bar">
   <a class="logo" href="#top">Arena<span>2D</span> <small class="fan">фан-сайт</small></a>
-  <nav class="nav"><a href="#game">Об игре</a><a href="#vets">Ветеранам</a><a href="/mobs/">Бестиарий</a><a href="/locations/">Локации</a><a href="/map/">Карта</a><a href="#news">Новости</a></nav>
+  <nav class="nav"><a href="#game">Об игре</a><a href="#vets">Ветеранам</a><a href="/mobs/">Бестиарий</a><a href="/locations/">Локации</a><a href="/map/">Карта</a><a href="/tools/">Инструменты</a><a href="#news">Новости</a></nav>
+  <button class="sbtn" type="button" data-search aria-label="Поиск по сайту"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <a class="btn hot" href="https://arena2d.ru/">Играть</a>
 </div></header>
 
@@ -260,6 +261,37 @@ tr.loot td{background:var(--glass)}
 </div></section>
 
 <style>
+/* поиск и инструменты */
+.sbtn{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;flex:none}.sbtn:hover{border-color:rgba(255,123,82,.6)}
+.sov{position:fixed;inset:0;z-index:100;background:rgba(5,12,10,.72);backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 16px}.sov[hidden]{display:none}
+.sbox{width:min(640px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;font:16px/1.5 Manrope,Arial,sans-serif;color:var(--ink)}
+.srow{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.srow input{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 18px Manrope,sans-serif;padding:0 16px}
+.sx{border:1px solid var(--line);background:var(--glass);color:var(--muted);border-radius:12px;padding:0 12px;font:700 13px Manrope,sans-serif;cursor:pointer}
+.sres{max-height:60vh;overflow:auto;padding:8px}.sres p{margin:10px 12px}
+.sres a{display:grid;grid-template-columns:88px 1fr;gap:0 12px;padding:10px 12px;border-radius:14px;text-decoration:none;color:var(--ink)}.sres a:hover,.sres a:focus{background:var(--glass);outline:none}
+.sres i{font-style:normal;font-size:12px;font-weight:800;color:var(--red2);grid-row:span 2;align-self:center}.sres b{font-weight:800}.sres span{color:var(--muted);font-size:14px}
+.sbtn{color:#eef6f4}
+.tools3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.tcard{display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:26px;background:linear-gradient(160deg,#16302a,#11221e);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s}
+.tcard:hover{transform:translateY(-4px);border-color:rgba(255,123,82,.55)}
+.tcard .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,90,69,.14);color:var(--red2)}
+.tcard b{font:600 21px Unbounded,sans-serif}.tcard span{color:var(--muted);font-size:16px}.tcard i{font-style:normal;font-weight:800;color:var(--red2);margin-top:auto}
+.tsearch{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:0 22px;min-height:60px;border-radius:999px;border:1px solid var(--line);background:rgba(214,238,245,.05);color:var(--muted);font:600 17px Manrope,sans-serif;cursor:text;text-align:left}
+.tsearch kbd{margin-left:auto;font:700 13px Manrope,sans-serif;border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+@media(max-width:860px){.tools3{grid-template-columns:1fr}}
+</style>
+<section class="band" id="tools"><div class="wrap">
+  <span class="eyebrow">Полезное</span>
+  <h2>Быстрые ответы для игроков</h2>
+  <p class="sub">Где выбить нужный предмет, на ком качаться и кто из монстров выгоднее — без долгих поисков по форумам.</p>
+  <button class="tsearch" type="button" data-search><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Найти монстра, локацию или предмет<kbd>/</kbd></button>
+  <div class="tools3">
+    <a class="tcard" href="/gde-dobyt/"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Где добыть?</b><span>С каких монстров падает предмет и с каким шансом. Деревья и рудники — тоже.</span><i>Найти предмет →</i></a>
+    <a class="tcard" href="/kogo-bit/"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><b>Кого бить на моём уровне</b><span>Укажи уровень — покажем монстров, которые дают больше всего опыта за удар.</span><i>Подобрать →</i></a>
+    <a class="tcard" href="/sravnenie/"><span class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V10M12 20V4M18 20v-6"/></svg></span><b>Сравнение монстров</b><span>До трёх монстров рядом: здоровье, опыт, места обитания и добыча.</span><i>Сравнить →</i></a>
+  </div>
+</div></section>
+<style>
 .news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
 .post{border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
 .post time{font-size:14px;color:var(--muted)}.post h3{font-size:19px;font-weight:600}.post p{margin:0;color:var(--muted)}
@@ -373,5 +405,6 @@ const METRIKA_ID = 115014270;
   });
 }
 </script>
+<script src="/assets/tools.js?v=1" defer></script>
 </body>
 </html>
