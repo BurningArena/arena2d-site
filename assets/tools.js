@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var DBP = null;
-  function db() { return DBP || (DBP = fetch('/assets/db.json?v=1').then(function (r) { return r.json(); })); }
+  function db() { return DBP || (DBP = fetch('/assets/db.json?v=2').then(function (r) { return r.json(); })); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function norm(s) { return String(s).toLowerCase().replace(/ё/g, 'е').trim(); }
@@ -12,12 +12,13 @@
   function goal(n, p) { try { ym(115014270, 'reachGoal', n, p || {}); } catch (_) {} }
   function mobLink(m) { return '<a href="/mobs/' + m[1] + '/">' + esc(m[0]) + '</a>' + (m[3] ? ' <span class="agr">агр.</span>' : ''); }
   function locLinks(ll, k) { return ll.slice(0, k).map(function (l) { return '<a href="/locations/' + l[1] + '/">' + esc(l[0]) + '</a>'; }).join(', ') + (ll.length > k ? ' <span class="muted">и ещё ' + (ll.length - k) + '</span>' : ''); }
+  function mapLoc(D, slug) { var l = D.l.filter(function (x) { return x[1] === slug; })[0]; return l ? '/map/#b=' + l.slice(3, 7).join(',') : '/map/'; }
   function qs(k) { return new URLSearchParams(location.search).get(k) || ''; }
   function setQs(k, v) { var u = new URL(location.href); if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); history.replaceState(null, '', u); }
   function score(name, q) { var n = norm(name); if (n === q) return 0; if (n.indexOf(q) === 0) return 1; if (n.indexOf(' ' + q) >= 0) return 2; if (n.indexOf(q) >= 0) return 3; return -1; }
 
   /* ---------- поиск по сайту ---------- */
-  var TOOLS = [['Где добыть?', '/gde-dobyt/', 'где добыть предмет добыча лут дроп ресурсы'], ['Кого бить на моём уровне', '/kogo-bit/', 'кого бить прокачка уровень опыт фарм'], ['Сравнение монстров', '/sravnenie/', 'сравнение сравнить монстров'], ['Карта ресурсов и монстров', '/map/', 'карта мира ресурсы монстры'], ['Все монстры', '/mobs/', 'бестиарий монстры мобы'], ['Все локации', '/locations/', 'локации города замки']];
+  var TOOLS = [['Ремёсла', '/remesla/', 'ремесла ремёсла мастерство рубка лес руда рудник дерево'], ['Самая редкая добыча', '/redkaya-dobycha/', 'редкая добыча редкие предметы шанс'], ['Где добыть?', '/gde-dobyt/', 'где добыть предмет добыча лут дроп ресурсы'], ['Кого бить на моём уровне', '/kogo-bit/', 'кого бить прокачка уровень опыт фарм'], ['Сравнение монстров', '/sravnenie/', 'сравнение сравнить монстров'], ['Карта ресурсов и монстров', '/map/', 'карта мира ресурсы монстры'], ['Все монстры', '/mobs/', 'бестиарий монстры мобы'], ['Все локации', '/locations/', 'локации города замки']];
   var ov;
   function openSearch() {
     if (!ov) {
@@ -57,10 +58,38 @@
   document.addEventListener('click', function (e) { if (e.target.closest('[data-search]')) { e.preventDefault(); openSearch(); } });
   document.addEventListener('keydown', function (e) { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); } });
 
+  /* ---------- сообщить об ошибке ---------- */
+  var REPORT = { mail: '', link: '' }; // куда отправлять: почта и/или ссылка (VK, Telegram)
+  var rv;
+  function openReport() {
+    if (!rv) {
+      rv = document.createElement('div'); rv.className = 'sov'; rv.setAttribute('role', 'dialog'); rv.setAttribute('aria-modal', 'true'); rv.setAttribute('aria-label', 'Сообщить об ошибке');
+      rv.innerHTML = '<form class="sbox rbox"><h2>Нашли ошибку?</h2><p class="muted">Неверное здоровье, нет нужной добычи, монстр живёт в другом месте — напишите, и мы поправим.</p>'
+        + '<label class="fld"><span>Что не так или что добавить</span><textarea required rows="5" placeholder="Например: у Серого волка 230 HP, а не 217"></textarea></label>'
+        + '<label class="fld"><span>Ваш ник в игре (необязательно)</span><input type="text" maxlength="40"></label>'
+        + '<div class="rbtn"><button type="submit" class="btn hot">Отправить</button><button type="button" class="btn rx">Отмена</button></div><p class="rmsg muted" aria-live="polite"></p></form>';
+      document.body.appendChild(rv);
+      var fm = rv.querySelector('form'), ta = rv.querySelector('textarea'), nk = rv.querySelector('input'), msg = rv.querySelector('.rmsg');
+      rv.addEventListener('click', function (e) { if (e.target === rv || e.target.closest('.rx')) closeReport(); });
+      rv.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeReport(); });
+      fm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = 'Страница: ' + location.href.split('#')[0] + '\n' + (nk.value.trim() ? 'Ник: ' + nk.value.trim() + '\n' : '') + '\n' + ta.value.trim();
+        goal('report_sent');
+        if (REPORT.mail) { location.href = 'mailto:' + REPORT.mail + '?subject=' + encodeURIComponent('Поправка: ' + document.title.split(' — ')[0]) + '&body=' + encodeURIComponent(text); msg.textContent = 'Открываем почту… Если ничего не произошло, напишите на ' + REPORT.mail; return; }
+        if (REPORT.link) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { msg.textContent = 'Текст скопирован — вставьте его в открывшийся чат.'; }, function () { msg.textContent = 'Скопируйте текст из поля и вставьте в чат.'; }); window.open(REPORT.link, '_blank', 'noopener'); return; }
+        msg.textContent = 'Спасибо!';
+      });
+    }
+    rv.hidden = false; document.documentElement.style.overflow = 'hidden'; rv.querySelector('textarea').focus();
+  }
+  function closeReport() { if (rv) { rv.hidden = true; document.documentElement.style.overflow = ''; } }
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-report]')) { e.preventDefault(); openReport(); } });
+
   /* ---------- инструменты ---------- */
   var box = document.querySelector('[data-tool]');
   if (!box) return;
-  db().then(function (D) { ({ loot: loot, level: level, compare: compare })[box.dataset.tool](D); goal('tool_open', { tool: box.dataset.tool }); })
+  db().then(function (D) { ({ loot: loot, level: level, compare: compare, craft: craft })[box.dataset.tool](D); goal('tool_open', { tool: box.dataset.tool }); })
     .catch(function () { box.innerHTML = '<p class="muted">Не удалось загрузить данные. Обнови страницу.</p>'; });
 
   function loot(D) {
@@ -79,13 +108,13 @@
       var res = D.r.filter(function (x) { return score(x[0], v) >= 0; }).sort(function (a, b) { return score(a[0], v) - score(b[0], v); });
       var html = '';
       res.slice(0, 4).forEach(function (x) {
-        html += '<section class="tres"><h2>' + esc(x[0][0].toUpperCase() + x[0].slice(1)) + ' <small>' + esc(x[1]) + ' · мастерство ' + x[2] + '</small></h2><div class="chips">' + x[3].map(function (l) { return '<a href="/locations/' + l[1] + '/">' + esc(l[0]) + ' <i>' + l[2] + ' шт.</i></a>'; }).join('') + '</div><p><a class="btn" href="/map/">Показать на карте</a></p></section>';
+        html += '<section class="tres"><h2>' + esc(x[0][0].toUpperCase() + x[0].slice(1)) + ' <small>' + esc(x[1]) + ' · мастерство ' + x[2] + '</small></h2><div class="chips">' + x[3].map(function (l) { return '<a href="/locations/' + l[1] + '/">' + esc(l[0]) + ' <i>' + l[2] + ' шт.</i></a>'; }).join('') + '</div><p><a class="btn" href="' + mapLoc(D, x[3][0][1]) + '">Показать на карте</a></p></section>';
       });
       hits.slice(0, 6 - Math.min(4, res.length)).forEach(function (h) {
         var rows = idx[h[1]].slice().sort(function (a, b) { return (b[1][2] || 0) - (a[1][2] || 0) || a[0][2] - b[0][2]; });
         html += '<section class="tres"><h2>' + esc(h[1]) + ' <small>падает с ' + rows.length + ' ' + (rows.length % 10 === 1 && rows.length % 100 !== 11 ? 'монстра' : 'монстров') + '</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Монстр</th><th class="n">Ур.</th><th class="n">HP</th><th class="n">Шанс</th><th class="n">Кол-во</th><th>Где искать</th></tr></thead><tbody>'
           + rows.map(function (x) { var m = x[0], it = x[1]; return '<tr><td data-l="Монстр">' + mobLink(m) + '</td><td class="n" data-l="Уровень">' + m[2] + '</td><td class="n" data-l="HP">' + num(m[4]) + '</td><td class="n" data-l="Шанс"><b>' + pct(it[2]) + '</b></td><td class="n" data-l="Кол-во">' + esc(it[1]) + '</td><td data-l="Где">' + (m[6].length ? locLinks(m[6], 2) : '<span class="muted">неизвестно</span>') + '</td></tr>'; }).join('')
-          + '</tbody></table></div></section>';
+          + '</tbody></table></div><p><a class="btn" href="/map/#loot=' + encodeURIComponent(h[1]) + '">Показать на карте</a></p></section>';
       });
       if (hits.length + res.length > 6) html += '<p class="muted">Нашлось ещё ' + (hits.length + res.length - 6) + ' — уточни название.</p>';
       r.innerHTML = html || '<p class="muted hint">Такого предмета в базе нет. Проверь написание или попробуй часть слова.</p>';
@@ -117,6 +146,33 @@
           + '<div class="bar2" title="Выгода относительно лучшего"><i style="width:' + Math.round(100 * g / mx) + '%"></i></div>'
           + '<p class="wh">' + locLinks(m[6], 2) + '</p></article>';
       }).join('') + '</div><p class="muted small">Выгода — опыт за одну единицу здоровья монстра.</p>';
+    }
+    go();
+  }
+
+  function craft(D) {
+    var save = function (k, v) { try { localStorage.setItem(k, v); } catch (_) {} }, load = function (k) { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    var KINDS = [['Дерево', 'Рубка леса', 'a2d_wood', 'w'], ['Рудник', 'Добыча руды', 'a2d_ore', 'o']];
+    box.innerHTML = '<div class="tbar">' + KINDS.map(function (k) { var v = qs(k[3]) || load(k[2]) || 0; return '<label class="fld"><span>' + k[1] + ' — мастерство</span><span class="step"><button type="button" data-k="' + k[3] + '" data-d="-1" aria-label="Меньше">−</button><input data-k="' + k[3] + '" type="number" min="0" max="30" value="' + (+v || 0) + '" inputmode="numeric"><button type="button" data-k="' + k[3] + '" data-d="1" aria-label="Больше">+</button></span></label>'; }).join('') + '</div><div id="cr"></div>';
+    var r = box.querySelector('#cr');
+    box.querySelectorAll('button[data-d]').forEach(function (b) { b.onclick = function () { var i = box.querySelector('input[data-k="' + b.dataset.k + '"]'); i.value = Math.max(0, Math.min(30, (+i.value || 0) + +b.dataset.d)); go(); }; });
+    box.querySelectorAll('input[data-k]').forEach(function (i) { i.addEventListener('input', go); });
+    function go() {
+      var html = '<div class="craft">';
+      KINDS.forEach(function (k) {
+        var v = Math.max(0, +box.querySelector('input[data-k="' + k[3] + '"]').value || 0); save(k[2], v); setQs(k[3], v);
+        var all = D.r.filter(function (x) { return x[1] === k[0]; }).sort(function (a, b) { return a[2] - b[2]; });
+        var ok = all.filter(function (x) { return x[2] <= v; }), next = all.filter(function (x) { return x[2] > v; })[0];
+        html += '<section class="ccol"><h2>' + k[1] + ' <small>мастерство ' + v + '</small></h2>';
+        html += ok.length ? ok.slice().reverse().map(function (x, i) {
+          return '<article class="cres' + (i === 0 ? ' top' : '') + '">' + (i === 0 ? '<span class="tag">Лучшее сейчас</span>' : '') + '<h3>' + esc(x[0][0].toUpperCase() + x[0].slice(1)) + ' <small>с ' + x[2] + ' мастерства</small></h3><div class="chips">'
+            + x[3].slice(0, 4).map(function (l) { return '<a href="/locations/' + l[1] + '/">' + esc(l[0]) + ' <i>' + l[2] + ' шт.</i></a>'; }).join('') + (x[3].length > 4 ? '<span class="muted">и ещё ' + (x[3].length - 4) + '</span>' : '') + '</div>'
+            + '<a class="mlink" href="' + mapLoc(D, x[3][0][1]) + '">Показать на карте →</a></article>';
+        }).join('') : '<p class="muted hint">Пока ничего не доступно.</p>';
+        html += next ? '<p class="nxt">Следующее: <b>' + esc(next[0]) + '</b> — с ' + next[2] + ' мастерства' + (next[2] - v === 1 ? ' (остался 1)' : ' (ещё ' + (next[2] - v) + ')') + '</p>' : '<p class="nxt">Открыто всё — ты мастер!</p>';
+        html += '</section>';
+      });
+      r.innerHTML = html + '</div>';
     }
     go();
   }

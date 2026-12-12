@@ -530,7 +530,15 @@ function hpT(m){ return m[6] ? String(m[3]) : m[3]+" (база 2006)"; }
     h.addEventListener("click",tog);
     h.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); tog(); } });
   });
-  resize(); fit(); if(!reduce) requestAnimationFrame(loop);
+  resize(); fit();
+  (function(){ var h=location.hash.slice(1); if(!h) return; var p={};
+    h.split("&").forEach(function(kv){ var i=kv.indexOf("="); if(i>0) try{ p[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); }catch(e){} });
+    if(p.b){ var b=p.b.split(",").map(Number); if(b.length===4&&b.every(isFinite)){ var w=Math.max(30,b[2]-b[0]), hh=Math.max(30,b[3]-b[1]);
+      view.scale=Math.max(minScale(),Math.min(6,Math.min(W/w,H/(hh*YR))*0.8)); view.x=W/2-(b[0]+w/2)*view.scale; view.y=H/2-(b[1]+hh/2)*YR*view.scale; draw(); } }
+    if(p.xy){ var c=p.xy.split(",").map(Number); if(c.length===2&&c.every(isFinite)) flyTo(c[0],c[1]); }
+    if(p.loot){ var li=document.getElementById("lootq"); if(li){ li.value=p.loot; li.dispatchEvent(new Event("input")); } }
+  })();
+  if(!reduce) requestAnimationFrame(loop);
 })();
 </script>
 

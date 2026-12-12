@@ -76,3 +76,12 @@ tr:last-child td{border-bottom:0}
 .tcards{grid-template-columns:repeat(2,minmax(0,1fr))}.tcards .lcard{padding:24px;min-height:130px}
 @media(max-width:800px){.mcards{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.mcards,.tcards{grid-template-columns:1fr}.tbar{padding:14px}.sres a{grid-template-columns:1fr}.sres i{grid-row:auto}}
+.craft{display:grid;grid-template-columns:1fr 1fr;gap:24px}.ccol h2 small{font:600 15px Manrope,sans-serif;color:var(--muted);margin-left:6px}
+.cres{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}.cres.top{border-color:rgba(255,123,82,.7);box-shadow:0 14px 40px rgba(255,90,69,.12)}
+.cres .tag{position:absolute;top:-11px;left:16px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.cres h3{font-size:18px;font-weight:600;margin-bottom:12px}.cres h3 small{font:600 13px Manrope,sans-serif;color:var(--muted);margin-left:6px}.cres .chips{margin-bottom:10px;align-items:center}
+.mlink{font-weight:800;color:var(--red2);text-decoration:none;font-size:15px}.nxt{padding:14px 18px;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}.nxt b{color:var(--ink)}
+.rare h2 small{font:600 15px Manrope,sans-serif;margin-left:6px}.rare summary{cursor:pointer;list-style:none}.rare summary::-webkit-details-marker{display:none}.rare summary h2::after{content:" ▾";color:var(--muted)}.rare details[open] summary h2::after{content:" ▴"}
+.rep{margin:10px 0 40px}.lnk{background:none;border:0;padding:0;color:var(--muted);font:600 15px Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk:hover{color:var(--ink)}
+.rbox{padding:24px;display:flex;flex-direction:column;gap:14px}.rbox h2{margin:0}.rbox p{margin:0}.rbox textarea{border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,sans-serif;padding:12px 14px;width:100%;resize:vertical}.rbtn{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:800px){.craft{grid-template-columns:1fr}}
