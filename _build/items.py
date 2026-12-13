@@ -200,7 +200,7 @@ def page(path, title, desc, crumbs, body, og_image=None):
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">\n'
             '<meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta name="twitter:card" content="summary_large_image">\n'
             '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d1a17">\n'
-            '<link href="/assets/fonts.css" rel="stylesheet">\n<link rel="stylesheet" href="/assets/site.css?v=2">\n'
+            '<link href="/assets/fonts.css" rel="stylesheet">\n<link rel="stylesheet" href="/assets/site.css?v=3">\n'
             '<script type="application/ld+json">%s</script>\n') % (e(title), e(desc), url, e(title), e(desc), url, img, json.dumps(ld, ensure_ascii=False))
     cr = ' <span>›</span> '.join(('<a href="%s">%s</a>' % (u, e(n))) if i < len(crumbs) - 1 else '<span aria-current="page">%s</span>' % e(n)
                                  for i, (n, u) in enumerate(crumbs))
