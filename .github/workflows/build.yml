@@ -1,5 +1,5 @@
 # Пересборка страниц после правки данных прямо на GitHub:
-# news.json → страницы новостей и RSS; assets/recipes.json → рецепты; assets/db.json → предметы и превью.
+# news.json → страницы новостей и RSS; assets/recipes.json и assets/resources.json → рецепты и ресурсы; assets/db.json → предметы и превью.
 name: Сборка страниц
 
 on:
@@ -8,6 +8,7 @@ on:
     paths:
       - news.json
       - assets/recipes.json
+      - assets/resources.json
       - assets/db.json
       - _build/**
   workflow_dispatch:

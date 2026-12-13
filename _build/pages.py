@@ -77,7 +77,7 @@ def ingr_html(r):
 def extra_html(r):
     bits = []
     if r.get('tools'):
-        bits.append('инструмент: ' + ', '.join(e(t) for t in r['tools']))
+        bits.append('инструмент: ' + IT.tools_html(r['tools']))
     if r.get('station'):
         bits.append('у объекта ' + e(r['station']))
     out = ('<br><small class="muted">%s</small>' % '; '.join(bits)) if bits else ''

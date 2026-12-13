@@ -206,6 +206,11 @@ def run(only=None):
             sub = 'Делается по рецепту: ' + ', '.join('%s × %s' % (a, b) for a, b in r['ingredients'][:3]) + ('…' if len(r['ingredients']) > 3 else '')
             st = [('Ремесло', r.get('skill') or '—'), ('Мастерство', str(r.get('level') if r.get('level') is not None else '—'))]
             eb = IT.cat(name)[2]
+        elif kind == 'tool':
+            tin = IT.TOOL_IN.get(key, [])
+            sub = 'Инструмент для крафта: ' + ', '.join(re.sub(r'^рецепт:\s*', '', k, flags=re.I) for k in tin[:3]) + (' и др.' if len(tin) > 3 else '')
+            st = [('Нужен в рецептах', str(len(tin)))]
+            eb = 'Инструмент'
         else:
             uses = IT.USED_IN.get(key, [])
             sub = 'Нужен для крафта: ' + ', '.join(re.sub(r'^рецепт:\s*', '', k, flags=re.I) for k, _ in uses[:3]) + (' и др.' if len(uses) > 3 else '')
