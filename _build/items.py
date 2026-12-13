@@ -597,6 +597,30 @@ FOOT_NEW = '<a href="/mobs/">Монстры</a><a href="/items/">Предмет�
 SLUG_NAME = {}
 
 
+MOB_FAM = [(r'оборот', None), (r'волк|волчон', 'wolf'), (r'медвед', 'bear'), (r'мыш|крыс', 'rat'), (r'голем', 'golem')]
+MOB_ICON = {}
+for _m in D['m']:
+    for _re, _f in MOB_FAM:
+        if re.search(_re, _m[0], re.I):
+            if _f and os.path.exists(os.path.join(ROOT, 'img/mobs/ico/%s.png' % _f)):
+                MOB_ICON[_m[1]] = _f
+            break
+
+
+def mob_icons(s, rel):
+    def a(mt):
+        f = MOB_ICON.get(mt.group(2))
+        if not f:
+            return mt.group(0)
+        return mt.group(0) + '<img class="ico s" src="/img/mobs/ico/%s.png" width="36" height="36" alt="" loading="lazy">' % f
+    s = re.sub(r"<a href=(['\"])/mobs/([a-z0-9-]+)/\1>(?!<img)", a, s)
+    if rel.startswith('mobs/') and rel.count('/') == 2:
+        f = MOB_ICON.get(rel.split('/')[1])
+        if f:
+            s = re.sub(r'<h1>(?!<img)', '<h1><img class="ico big" src="/img/mobs/ico/%s.png" width="36" height="36" alt="">' % f, s, count=1)
+    return s
+
+
 def patch_all():
     SLUG_NAME.update({v: k for k, v in ITEM_SLUG.items()})
     changed = 0
@@ -622,6 +646,7 @@ def patch_all():
                     ic = ico(nm, 'ico s') if nm else ''
                     return mt.group(0) + ic if ic else mt.group(0)
                 s = re.sub(r"<td><a href='/items/([a-z0-9-]+)/'>(?!<img)", add_ico, s)
+            s = mob_icons(s, rel)
             if rel == 'redkaya-dobycha/index.html':
                 def rk(mt):
                     name = html.unescape(mt.group(2))

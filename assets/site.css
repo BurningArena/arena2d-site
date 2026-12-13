@@ -25,7 +25,7 @@ a{color:var(--ice)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 36px}
 .stats div{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
 .stats span{display:block;font-size:13px;color:var(--muted)}.stats b{font:800 clamp(20px,2.6vw,28px) Unbounded,sans-serif}
-.stats b.agr,.agr{color:var(--red2)}.agr{font-size:13px;font-weight:800}
+.stats b.agr,.agr{color:var(--red2)}.stats b.agr{font-size:clamp(16px,1.8vw,22px);overflow-wrap:normal}.agr{font-size:13px;font-weight:800}
 section{margin:0 0 40px}
 .cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px}
 table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:18px;overflow:hidden;border:1px solid var(--line);font-size:15px}
@@ -104,4 +104,4 @@ tr:last-child td{border-bottom:0}
 .ask{border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--line);margin:8px 0 28px}.ask h2{margin-top:0}.ask p{max-width:52em}
 .uses{display:flex;flex-direction:column;gap:6px;padding-left:22px}.uses li::marker{color:var(--red2)}.trade .btn{margin:0 6px 8px 0}
 .ico{width:28px;height:28px;vertical-align:middle;margin:-4px 8px -2px 0;border-radius:6px;display:inline-block}.ico.s{width:22px;height:22px;margin:-3px 6px -1px 0;border-radius:5px}h1 .ico.big{width:64px;height:64px;margin:0 18px 0 0;border-radius:14px;vertical-align:-6px;box-shadow:0 0 0 1px var(--line)}@media(max-width:600px){h1 .ico.big{width:48px;height:48px;margin-right:12px}}
-@media(max-width:600px){.stats b{font-size:18px;overflow-wrap:anywhere}}
+@media(max-width:600px){.stats b{font-size:18px;overflow-wrap:anywhere}.stats b.agr{font-size:15px;overflow-wrap:normal}}
