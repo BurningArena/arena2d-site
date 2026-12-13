@@ -184,8 +184,18 @@ def item_page(n):
         r = RECIPES.get(n) or {}
         if r.get('ingredients'):
             ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
-            sk = (e(r.get('skill') or '') + (' · мастерство %s' % e(r['level']) if r.get('level') not in (None, '') else '')).strip(' ·')
-            comp = '<section><h2>Состав</h2><p>%s</p>%s%s</section>' % (ing, ('<p class="muted">Ремесло: %s</p>' % sk) if sk else '', ('<p class="muted">%s</p>' % e(r['note'])) if r.get('note') else '')
+            sk = (e(r.get('skill') or '') + (', мастерство %s' % e(r['level']) if r.get('level') not in (None, '') else '')).strip(' ·')
+            res = re.sub(r'^рецепт:\s*', '', n, flags=re.I)
+            how = []
+            if sk:
+                how.append('Ремесло: %s.' % sk)
+            if r.get('tools'):
+                how.append('Инструмент: %s.' % ', '.join(e(t) for t in r['tools']))
+            if r.get('station'):
+                how.append('Где делать: %s.' % e(r['station']))
+            comp = '<section><h2>Состав</h2><p>%s</p>%s%s%s</section>' % (
+                ing, ('<p>%s</p>' % ' '.join(how)) if how else '', ('<p>%s</p>' % e(r['note'])) if r.get('note') else '',
+                ('<p class="muted">Источник: архив базы знаний %s. Если в игре сейчас иначе — <a href="/recepty/">сообщите нам</a>.</p>' % e(r['source'])) if r.get('source') else '')
         else:
             comp = '<section><h2>Состав</h2><p class="muted">Пока неизвестен. Знаете, из чего делается? <a href="/recepty/">Помогите заполнить</a>.</p></section>'
         target = LOW.get(re.sub(r'^рецепт:\s*', '', key))

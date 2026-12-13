@@ -15,7 +15,8 @@ e = IT.e
 RP = os.path.join(ROOT, 'assets/recipes.json')
 HELP = ('Как заполнять: найдите рецепт и впишите skill — ремесло (например «Кузнец»), level — нужное мастерство (число), '
         'ingredients — список [«название», количество], например [["медная руда", 3], ["уголь", 1]]. '
-        'note — короткое примечание. Пустые поля на сайте показываются как «пока неизвестно». '
+        'tools — инструменты, например ["молот"]; station — где делать, например «наковальня (не дальше 3 шагов)»; '
+        'note — короткое примечание; source — откуда данные. Пустые поля на сайте показываются как «пока неизвестно». '
         'forum — адрес темы на форуме, куда игроки присылают рецепты.')
 
 
@@ -27,7 +28,7 @@ def recipes_data():
     changed = False
     for n in names:
         if n not in data:
-            data[n] = OrderedDict([('skill', ''), ('level', None), ('ingredients', []), ('note', '')]); changed = True
+            data[n] = OrderedDict([('skill', ''), ('level', None), ('ingredients', []), ('tools', []), ('station', ''), ('note', ''), ('source', '')]); changed = True
     out = OrderedDict([('_как_заполнять', HELP), ('_forum', data['_forum'])])
     for k in sorted((k for k in data if not k.startswith('_')), key=lambda k: k.lower()):
         out[k] = data[k]
@@ -73,12 +74,24 @@ def ingr_html(r):
     return ', '.join(out)
 
 
+def extra_html(r):
+    bits = []
+    if r.get('tools'):
+        bits.append('инструмент: ' + ', '.join(e(t) for t in r['tools']))
+    if r.get('station'):
+        bits.append('у объекта ' + e(r['station']))
+    out = ('<br><small class="muted">%s</small>' % '; '.join(bits)) if bits else ''
+    if r.get('note'):
+        out += '<br><small class="muted">%s</small>' % e(r['note'])
+    return out
+
+
 def skill_html(r):
     s = r.get('skill') or ''
     lv = r.get('level')
     if not s and lv in (None, ''):
         return '<span class="muted">—</span>'
-    return e(s) + (' · %s' % e(lv) if lv not in (None, '') else '')
+    return '<span style="white-space:nowrap">%s</span>' % (e(s) + ('&nbsp;·&nbsp;%s' % e(lv) if lv not in (None, '') else ''))
 
 
 def recipes_page(data):
@@ -97,9 +110,11 @@ def recipes_page(data):
             nlink = ("<a href='/items/%s/'>%s</a>" % (IT.ITEM_SLUG[n], e(IT.cap(n)))) if n in IT.ITEM_SLUG else e(IT.cap(n))
             cnt = len(IT.items.get(n, []))
             rows.append("<tr><td data-l='Рецепт'>%s</td><td data-l='Получается'>%s</td><td data-l='Ремесло'>%s</td><td data-l='Состав'>%s</td><td class='n' data-l='Падает с'>%s</td></tr>" % (
-                nlink, resh, skill_html(rec[n]), ingr_html(rec[n]), ('%d %s' % (cnt, IT.plural(cnt, 'монстра', 'монстров', 'монстров'))) if cnt else '—'))
+                nlink, resh, skill_html(rec[n]), ingr_html(rec[n]) + (extra_html(rec[n]) if known(rec[n]) else ''), ('%d %s' % (cnt, IT.plural(cnt, 'монстра', 'монстров', 'монстров'))) if cnt else '—'))
         secs.append("<section id='%s'><h2>%s <small class='muted'>%d</small></h2><div class='scroll'><table class='stack'><thead><tr><th>Рецепт</th><th>Получается</th><th>Ремесло</th><th>Состав</th><th class='n'>Падает с</th></tr></thead><tbody>%s</tbody></table></div></section>" % (
             gk, gt, len(ns), ''.join(rows)))
+    srcs = sorted({r.get('source') for r in rec.values() if r.get('source')})
+    src_note = ('<p class="muted">Источник составов: %s. Это архив базы знаний игры — если в нынешней Арене рецепт изменился, сообщите нам.</p>' % e('; '.join(srcs))) if srcs else ''
     ask = ('<div class="ask"><h2>Знаете, из чего делается?</h2><p>Состав рецептов собираем вместе с игроками. Откройте рецепт в игре и пришлите: '
            'название, ремесло и мастерство, все ингредиенты с количеством. Лучше со скриншотом.</p><p>%s'
            '<button type="button" class="btn" data-report>Сообщить на сайте</button></p></div>') % (
@@ -107,7 +122,7 @@ def recipes_page(data):
     body = ('<header class="phead"><span class="eyebrow">Ремёсла</span><h1>Рецепты Арены</h1>'
             '<p class="lead">%d %s выпадают с монстров. Здесь — что по ним получается и с кого они падают. '
             'Состав известен для %d из %d — помогите заполнить остальное.</p></header>\n%s\n%s') % (
-        total, IT.plural(total, 'рецепт', 'рецепта', 'рецептов'), filled, total, ask, ''.join(secs))
+        total, IT.plural(total, 'рецепт', 'рецепта', 'рецептов'), filled, total, ask, ''.join(secs) + src_note)
     return IT.page('/recepty/', 'Рецепты Arena Online 2D — что из чего делается и с кого падает',
                    'Все %d рецептов Arena Online 2D: оружие, броня и починка. Что получается, ремесло, состав и с каких монстров падает рецепт.' % total,
                    [('Главная', '/'), ('Инструменты', '/tools/'), ('Рецепты', '/recepty/')], body)
