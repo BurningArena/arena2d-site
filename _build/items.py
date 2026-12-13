@@ -125,6 +125,20 @@ for _k, _r in RECIPES.items():
             CRAFT[_t] = 'tool'
 _RS = os.path.join(ROOT, 'assets/resources.json')
 RES = {_n(k): v for k, v in json.load(open(_RS, encoding='utf-8')).items() if not k.startswith('_')} if os.path.exists(_RS) else {}
+for _k in RES:
+    if _k not in LOW and not any(_n(c) == _k for c in CRAFT):
+        _orig = next((k for k in json.load(open(_RS, encoding='utf-8')) if _n(k) == _k), _k)
+        CRAFT[_orig] = 'res'
+GOES_INTO, TOOL_FOR = {}, {}
+for _k, _v in json.load(open(_RS, encoding='utf-8')).items() if os.path.exists(_RS) else []:
+    if _k.startswith('_'):
+        continue
+    for _f in _v.get('from') or []:
+        GOES_INTO.setdefault(_n(_f), []).append(_k)
+    for _t in _v.get('tools') or []:
+        TOOL_FOR.setdefault(_n(_t), []).append(_k)
+SKILL_ANCHOR = {'Ковка': 'bs', 'Кузнечное дело': 'bs', 'Плотник': 'carp', 'Портной': 'tai', 'Кожевник': 'tan',
+                'Плавка руды': 'refin', 'Горные работы': 'min', 'Рубка леса': 'lumb'}
 for _c in CRAFT:
     ITEM_SLUG[_c] = slug(_c)
     LOW[_n(_c)] = _c
@@ -234,7 +248,7 @@ def item_page(n):
             res = re.sub(r'^рецепт:\s*', '', n, flags=re.I)
             how = []
             if sk:
-                how.append('Ремесло: %s.' % sk)
+                how.append('Ремесло: %s.' % sk.replace(e(r.get('skill') or ''), skill_link(r.get('skill') or ''), 1))
             if r.get('tools'):
                 how.append('Инструмент: %s.' % tools_html(r['tools']))
             if r.get('station'):
@@ -258,7 +272,7 @@ def item_page(n):
         ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
         how = []
         if r.get('skill'):
-            how.append('ремесло %s%s' % (e(r['skill']), (', мастерство %s' % e(r['level'])) if r.get('level') not in (None, '') else ''))
+            how.append('ремесло %s%s' % (skill_link(r['skill']), (', мастерство %s' % e(r['level'])) if r.get('level') not in (None, '') else ''))
         if r.get('tools'):
             how.append('инструмент: ' + tools_html(r['tools']))
         if r.get('station'):
@@ -298,7 +312,7 @@ def item_page(n):
 
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n%s\n</article>') % (
-        c[2], e(cap(n)), e(lead), stats, comp + craft + table + used + trade, extra, chips)
+        c[2], e(cap(n)), e(lead), stats, comp + craft + table + res_blocks(n)[0] + chain_blocks(n) + used + res_blocks(n)[1] + trade, extra, chips)
     path = '/items/%s/' % ITEM_SLUG[n]
     return path, page(path, title, desc, [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body,
                       SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)
@@ -364,6 +378,42 @@ def res_blocks(n):
     return how, shops
 
 
+def skill_link(sk):
+    a = SKILL_ANCHOR.get(sk)
+    return ("<a href='/umeniya/#%s'>%s</a>" % (a, e(sk))) if a else e(sk)
+
+
+def names_html(ns, q=False):
+    out = []
+    for x in ns:
+        if x in ITEM_SLUG or _n(x) in LOW:
+            out.append(item_link(LOW.get(_n(x), x)))
+        elif q:
+            out.append("<a href='/gde-dobyt/?q=%s'>%s</a>" % (quote(x), e(x)))
+        else:
+            out.append(e(x))
+    return ', '.join(out)
+
+
+def chain_blocks(n):
+    k = _n(n)
+    r = RES.get(k) or {}
+    out = []
+    if r.get('from') or r.get('places'):
+        src = ('Из чего: %s.' % names_html(r['from'])) if r.get('from') else ('Деревья и рудники: %s.' % names_html(r['places'], q=True))
+        bits = []
+        if r.get('tools'):
+            bits.append('Инструмент: %s.' % names_html(r['tools']))
+        if r.get('skill'):
+            bits.append('Умение: %s.' % skill_link(r['skill']))
+        out.append('<section><h2>%s</h2><p>%s</p>%s</section>' % ('Из чего делают' if r.get('from') else 'Где добывают', src, ('<p>%s</p>' % ' '.join(bits)) if bits else ''))
+    if GOES_INTO.get(k):
+        out.append('<section><h2>Идёт на</h2><p>%s.</p></section>' % cap(names_html(GOES_INTO[k])))
+    if TOOL_FOR.get(k):
+        out.append('<section><h2>Инструмент для</h2><p>%s.</p></section>' % cap(names_html(TOOL_FOR[k])))
+    return ''.join(out)
+
+
 # ---------- страница предмета, который не падает с монстров ----------
 def craft_page(n):
     key = _n(n)
@@ -402,6 +452,19 @@ def craft_page(n):
         rr = RES.get(key) or {}
         buys = sorted({z[3] for z in rr.get('shops', []) if z[3]})
         stats = [('Нужен в рецептах', str(len(tin))), ('Ремесло', e(', '.join(skills) or '—')), ('Купить', e(' / '.join(buys)) if buys else '—')]
+    elif CRAFT.get(n) == 'res':
+        rr = RES.get(key) or {}
+        first = re.split(r'(?<=\.)\s', rr.get('how') or '')[0]
+        into = GOES_INTO.get(key, [])
+        lead = first or cap(n)
+        sells = sorted({z[4] for z in rr.get('shops', []) if z[4]}); buys = sorted({z[3] for z in rr.get('shops', []) if z[3]})
+        stats = [('Идёт на', '%d %s' % (len(into), plural(len(into), 'ресурс', 'ресурса', 'ресурсов')) if into else '—')]
+        if rr.get('skill'):
+            stats.append(('Умение', skill_link(rr['skill'])))
+        if buys:
+            stats.append(('Купить', e(' / '.join(buys))))
+        if sells:
+            stats.append(('Продать за', e(' / '.join(sells))))
     else:
         rr = RES.get(key) or {}
         first = re.split(r'(?<=\.)\s', rr.get('how') or '')[0]
@@ -415,6 +478,9 @@ def craft_page(n):
     how_b, shop_b = res_blocks(n)
     if how_b:
         blocks.append(how_b)
+    ch = chain_blocks(n)
+    if ch:
+        blocks.append(ch)
     if uses:
         li = []
         for rk2, q in uses:
@@ -434,7 +500,7 @@ def craft_page(n):
     st = '<div class="stats">%s</div>' % ''.join('<div><span>%s</span><b>%s</b></div>' % (a, b) for a, b in stats)
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n</article>') % (
-        c[2] if rk else ('Инструмент' if CRAFT.get(n) == 'tool' else 'Ресурс для крафта'), e(cap(n)), e(lead), st, '\n'.join(blocks))
+        c[2] if rk else ('Инструмент' if CRAFT.get(n) == 'tool' else 'Сырьё' if CRAFT.get(n) == 'res' else 'Ресурс для крафта'), e(cap(n)), e(lead), st, '\n'.join(blocks))
     path = '/items/%s/' % ITEM_SLUG[n]
     if rk:
         title = '%s — как сделать в Arena Online 2D: рецепт и состав' % cap(n)

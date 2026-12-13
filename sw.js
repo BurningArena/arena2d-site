@@ -3,10 +3,10 @@
    Стили, скрипты, данные, шрифты и картинки — из кэша с фоновым обновлением.
    После установки в фоне сохраняются все страницы из sitemap.xml (около 3 МБ),
    чтобы справочник открывался без интернета. Чтобы сбросить кэш у всех, увеличьте VERSION. */
-var VERSION = 'a2d-v1';
+var VERSION = 'a2d-v2';
 var PAGES = VERSION + '-pages', ASSETS = VERSION + '-assets';
 var CORE = ['/', '/offline/', '/mobs/', '/items/', '/locations/', '/tools/', '/news/', '/map/',
-  '/gde-dobyt/', '/kogo-bit/', '/sravnenie/', '/remesla/', '/redkaya-dobycha/', '/recepty/'];
+  '/gde-dobyt/', '/kogo-bit/', '/sravnenie/', '/remesla/', '/redkaya-dobycha/', '/recepty/', '/umeniya/'];
 var CORE_ASSETS = ['/assets/site.css', '/assets/fonts.css', '/assets/fonts-map.css', '/assets/db.json?v=2',
   '/favicon.svg', '/favicon.png', '/icons/icon-192.png'];
 
