@@ -163,7 +163,7 @@ def recipes_page(data):
                     "</tr></thead><tbody>%s</tbody></table></div></section>" % (gk, gt, len(ns), ''.join(rows)))
     yrs = sorted({re.search(r'(\d{4})\s*$', r['source']).group(1) for r in rec.values() if r.get('source') and re.search(r'(\d{4})\s*$', r['source'])})
     yr = (yrs[0] if len(yrs) == 1 else '%s–%s' % (yrs[0], yrs[-1])) if yrs else ''
-    src_note = ('<p class="muted">Источник составов: архив базы знаний kb.arena.ru (%s). Если в нынешней Арене рецепт изменился, сообщите нам.</p>' % e(yr)) if yrs else ''
+    src_note = ''
     bar = ('<div class="tbar" id="rsort" hidden>'
            '<label class="fld grow"><span>Поиск</span><input type="search" name="q" placeholder="Рецепт, предмет или ингредиент" autocomplete="off"></label>'
            '<label class="fld"><span>Ремесло</span><select name="skill"><option value="">Все ремёсла</option>%s</select></label>'

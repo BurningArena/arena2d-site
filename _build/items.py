@@ -255,7 +255,7 @@ def item_page(n):
                 how.append('Где делать: %s.' % e(r['station']))
             comp = '<section><h2>Состав</h2><p>%s</p>%s%s%s</section>' % (
                 ing, ('<p>%s</p>' % ' '.join(how)) if how else '', ('<p>%s</p>' % e(r['note'])) if r.get('note') else '',
-                ('<p class="muted">Источник: архив базы знаний %s. Если в игре сейчас иначе — <a href="/recepty/">сообщите нам</a>.</p>' % e(r['source'])) if r.get('source') else '')
+                '')
         else:
             comp = '<section><h2>Состав</h2><p class="muted">Пока неизвестен. Знаете, из чего делается? <a href="/recepty/">Помогите заполнить</a>.</p></section>'
         target = LOW.get(re.sub(r'^рецепт:\s*', '', key))
@@ -374,7 +374,7 @@ def res_blocks(n):
         shops = ("<section><h2>Где купить или продать</h2><p>%s.</p><div class='scroll'><table class='stack'><thead><tr><th>Где</th><th>Кто</th>"
                  "<th class='n'>Купить</th><th class='n'>Продать</th><th>На карте</th></tr></thead><tbody>%s</tbody></table></div>%s</section>") % (
             cap('; '.join(summ)), ''.join(rows),
-            ('<p class="muted">Цены и торговцы — по архиву базы знаний %s.</p>' % e(r['source'])) if r.get('source') else '')
+            '')
     return how, shops
 
 
@@ -440,7 +440,7 @@ def craft_page(n):
         rlink = ("<a href='/items/%s/'>рецепт «%s»</a>" % (ITEM_SLUG[rk], e(rname))) if rk in ITEM_SLUG else 'рецепт «%s»' % e(rname)
         blocks.append('<section><h2>Как сделать</h2><p>Нужен %s. Из чего: %s.</p>%s%s</section>' % (
             rlink, ing, ('<p class="muted">%s.</p>' % cap('; '.join(how))) if how else '',
-            ('<p class="muted">Источник: архив базы знаний %s.</p>' % e(r['source'])) if r.get('source') else ''))
+            ''))
         if drops:
             blocks.append("<p><a class='btn' href='/items/%s/'>С кого падает рецепт</a></p>" % ITEM_SLUG[rk])
     elif CRAFT.get(n) == 'tool':
