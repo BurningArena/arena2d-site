@@ -224,7 +224,7 @@ tr.loot td{background:var(--glass)}
   <h2>Знай, с кем дерёшься</h2>
   <p class="sub" style="margin-top:14px">Уровень, здоровье, места обитания и добыча каждого монстра Арены.</p>
   <div class="cards" id="cards"></div>
-  <p style="margin:0 0 18px"><a class="btn" href="/mobs/">Все монстры на отдельных страницах</a> <a class="btn" href="/locations/">Все локации</a></p>
+  <p style="margin:0 0 18px"><a class="btn" href="/mobs/">Все монстры на отдельных страницах</a> <a class="btn" href="/items/">Все предметы</a> <a class="btn" href="/locations/">Все локации</a></p>
   <details class="db"><summary>Все монстры — поиск и фильтры</summary><div class="dbin">
     <div class="tools">
       <label>Поиск<input id="q" type="search" placeholder="Монстр или добыча" autocomplete="off"></label>
@@ -310,7 +310,43 @@ tr.loot td{background:var(--glass)}
 <section class="band" id="news" style="padding-top:0"><div class="wrap">
   <div class="nhead"><div><span class="eyebrow">Новости</span><h2>Что нового</h2></div><span class="note">Новости сайта и сообщества</span></div>
   <div class="news" id="newsList"></div>
+  <div class="fresh" id="fresh" hidden>
+    <div class="nhead"><div><span class="eyebrow">Форум</span><h3>Свежее на форуме</h3></div><a class="disc" href="https://forum.arena2d-fans.ru/">Все темы форума →</a></div>
+    <ul id="freshList"></ul>
+  </div>
 </div></section>
+<style>
+.fresh{margin-top:28px;border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--line)}
+.fresh h3{font-size:22px;font-weight:700;margin:4px 0 0}
+.fresh .disc{font-weight:700;font-size:15px;color:var(--ice);text-decoration:none;border-bottom:1px solid rgba(214,238,245,.35)}
+.fresh .disc:hover{color:var(--red2);border-color:var(--red2)}
+.fresh ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px}
+.fresh li a{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.fresh li a:hover b{color:var(--red2)}
+.fresh li b{font-weight:600;font-size:16px}
+.fresh li span{font-size:14px;color:var(--muted)}
+@media(max-width:800px){.fresh ul{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+  var FEED='https://forum.arena2d-fans.ru/app.php/feed';
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function ago(d){var m=Math.round((Date.now()-d)/60000);if(m<1)return'только что';if(m<60)return m+' мин. назад';var h=Math.round(m/60);if(h<24)return h+' ч. назад';var dd=Math.round(h/24);if(dd<7)return dd+' дн. назад';return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}
+  fetch(FEED,{cache:'no-store'}).then(function(r){return r.ok?r.text():Promise.reject()}).then(function(t){
+    var x=new DOMParser().parseFromString(t,'application/xml'),seen={},out=[];
+    [].forEach.call(x.getElementsByTagName('entry'),function(e){
+      var full=(e.getElementsByTagName('title')[0]||{}).textContent||'',cat=e.getElementsByTagName('category')[0],forum=cat?cat.getAttribute('label'):'';
+      var title=full.indexOf(' • ')>=0?full.split(' • ').slice(1).join(' • '):full;title=title.replace(/^Re:\s*/i,'');
+      var link=(e.getElementsByTagName('link')[0]||{getAttribute:function(){return''}}).getAttribute('href')||'';
+      var d=new Date(((e.getElementsByTagName('updated')[0]||{}).textContent)||0);
+      if(!title||seen[title]||link.indexOf('https://forum.arena2d-fans.ru/')!==0)return;seen[title]=1;out.push({t:title,f:forum,l:link,d:d});
+    });
+    if(!out.length)return;
+    document.getElementById('freshList').innerHTML=out.slice(0,6).map(function(o){return'<li><a href="'+esc(o.l)+'"><b>'+esc(o.t)+'</b><span>'+esc(o.f)+(isNaN(o.d)?'':' · '+ago(o.d))+'</span></a></li>'}).join('');
+    document.getElementById('fresh').hidden=false;
+  }).catch(function(){});
+})();
+</script>
 
 <style>
 .final{position:relative;overflow:hidden;border-radius:36px;margin:0 max(5vw,16px) clamp(56px,8vw,110px);padding:clamp(40px,7vw,90px) clamp(24px,5vw,72px);color:#eef6f4;isolation:isolate;max-width:1240px}
@@ -334,7 +370,7 @@ tr.loot td{background:var(--glass)}
 </style>
 <footer class="foot"><div class="wrap">
   <span>Неофициальный фан-сайт игроков Arena Online 2D. Игра и все права на неё принадлежат её авторам. Официальный сайт игры — <a href="https://arena2d.ru/">arena2d.ru</a>. Сайт использует Яндекс Метрику для подсчёта посещений.</span>
-  <nav><a href="/mobs/">Все монстры</a><a href="/locations/">Локации</a><a href="/map/">Карта мира</a><a href="https://forum.arena2d-fans.ru/">Форум</a><a href="https://arena2d.ru/">Играть</a></nav>
+  <nav><a href="/mobs/">Все монстры</a><a href="/items/">Предметы</a><a href="/locations/">Локации</a><a href="/map/">Карта мира</a><a href="https://forum.arena2d-fans.ru/">Форум</a><a href="https://arena2d.ru/">Играть</a></nav>
 </div></footer>
 
 <script>
@@ -407,6 +443,6 @@ const METRIKA_ID = 115014270;
   });
 }
 </script>
-<script src="/assets/tools.js?v=3" defer></script>
+<script src="/assets/tools.js?v=4" defer></script>
 </body>
 </html>

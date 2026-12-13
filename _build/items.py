@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Генератор страниц предметов /items/ из assets/db.json.
+
+Запуск из корня репозитория:  python3 _build/items.py
+Создаёт /items/<slug>/index.html и каталог /items/index.html,
+проставляет ссылки на предметы в таблицах добычи монстров и на странице редкой добычи,
+добавляет пункт «Предметы» в меню и адреса в sitemap.xml.
+Папка _build не публикуется на GitHub Pages.
+"""
+import html, json, os, re, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = 'https://arena2d-fans.ru'
+D = json.load(open(os.path.join(ROOT, 'assets/db.json'), encoding='utf-8'))
+
+TR = dict(zip('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
+              ['a', 'b', 'v', 'g', 'd', 'e', 'e', 'zh', 'z', 'i', 'y', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'f', 'h', 'ts', 'ch', 'sh', 'sch', '', 'y', '', 'e', 'yu', 'ya']))
+
+
+def slug(s):
+    s = ''.join(TR.get(c, c) for c in s.lower())
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def cap(s):
+    return s[:1].upper() + s[1:]
+
+
+def plural(n, one, few, many):
+    n = abs(n)
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def pct(v):
+    if v is None:
+        return 'для задания'
+    s = ('%g' % v).replace('.', ',')
+    return s + '%'
+
+
+def num(n):
+    return '{:,}'.format(n).replace(',', ' ')
+
+
+def one_in(v):
+    if not v:
+        return ''
+    k = round(100 / v)
+    return '1 из ' + num(k) if k > 1 else ''
+
+
+CATS = [
+    ('recipe', 'Рецепты', 'Рецепт', lambda n: n.lower().startswith('рецепт')),
+    ('tool', 'Инструменты', 'Инструмент', lambda n: re.search(r'(^|\s)(пила|кирка|тигель|скребок|топор)', n.lower())),
+    ('elixir', 'Эликсиры', 'Эликсир', lambda n: n.lower().startswith('эликсир')),
+    ('gear', 'Оружие и снаряжение', 'Снаряжение', lambda n: re.search(r'меч|щит|шлем|штаны|сапоги|ботинки|боты|накидка|плащ|броня|доспех|куртка|жакет|панцирь|потрошитель', n.lower())),
+    ('res', 'Ресурсы и трофеи', 'Ресурс', lambda n: re.search(r'руда|шкура|кост|коготь|клык|хвост|мясо|уголь', n.lower())),
+    ('misc', 'Прочее', 'Предмет', lambda n: True),
+]
+
+
+def cat(n):
+    for c in CATS:
+        if c[3](n):
+            return c
+    return CATS[-1]
+
+
+# ---------- сбор данных ----------
+items = {}
+for m in D['m']:
+    for it in m[7]:
+        items.setdefault(it[0], []).append((m, it))
+ITEM_SLUG = {n: slug(n) for n in items}
+assert len(set(ITEM_SLUG.values())) == len(ITEM_SLUG), 'совпали адреса предметов'
+LOW = {n.lower().replace('ё', 'е'): n for n in items}
+
+
+def sort_rows(rows):
+    return sorted(rows, key=lambda x: (-(x[1][2] or 0), x[0][2]))
+
+
+def best(rows):
+    r = [x for x in rows if x[1][2] is not None]
+    return max(r, key=lambda x: (x[1][2], -x[0][2])) if r else None
+
+
+def item_link(n, c=False):
+    return "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[n], e(cap(n) if c else n))
+
+
+# ---------- общий каркас ----------
+def read(p):
+    return open(os.path.join(ROOT, p), encoding='utf-8').read()
+
+
+TPL = read('mobs/minotavr/index.html')
+HEAD_END = TPL.index('</head>')
+BODY_START = TPL.index('<main class="wrap">')
+MAIN_END = TPL.index('</main>') + len('</main>')
+HEADER = TPL[HEAD_END:BODY_START]
+FOOTER = TPL[MAIN_END:]
+
+
+def page(path, title, desc, crumbs, body, og_image=None):
+    url = SITE + path
+    img = og_image or SITE + '/og.jpg'
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+          "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(crumbs)]}
+    head = ('<!DOCTYPE html>\n<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            '<title>%s</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n'
+            '<meta property="og:type" content="website"><meta property="og:site_name" content="Arena Online 2D — фан-сайт игроков">\n'
+            '<meta property="og:title" content="%s"><meta property="og:description" content="%s">\n'
+            '<meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta name="twitter:card" content="summary_large_image">\n'
+            '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+            '<link href="/assets/fonts.css" rel="stylesheet">\n<link rel="stylesheet" href="/assets/site.css">\n'
+            '<script type="application/ld+json">%s</script>\n') % (e(title), e(desc), url, e(title), e(desc), url, img, json.dumps(ld, ensure_ascii=False))
+    cr = ' <span>›</span> '.join(('<a href="%s">%s</a>' % (u, e(n))) if i < len(crumbs) - 1 else '<span aria-current="page">%s</span>' % e(n)
+                                 for i, (n, u) in enumerate(crumbs))
+    return head + HEADER + '<main class="wrap">\n<nav class="crumbs" aria-label="Навигация">' + cr + '</nav>\n' + body + '\n</main>' + FOOTER
+
+
+def write(path, s):
+    full = os.path.join(ROOT, path.strip('/'), 'index.html')
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    open(full, 'w', encoding='utf-8').write(s)
+
+
+# ---------- страница предмета ----------
+def item_page(n):
+    rows = sort_rows(items[n])
+    c = cat(n)
+    b = best(rows)
+    lo = min(rows, key=lambda x: x[0][2])
+    cnt = len(rows)
+    mobs_word = plural(cnt, 'монстра', 'монстров', 'монстров')
+    title = '%s — где взять в Arena Online 2D: с кого падает, шанс' % cap(n)
+    parts = ['%s (%s)' % (x[0][0], pct(x[1][2])) for x in rows[:4]]
+    desc = '%s в Arena Online 2D: падает с %d %s — %s.' % (cap(n), cnt, mobs_word, ', '.join(parts))
+    if cnt > 4:
+        desc += ' И ещё %d.' % (cnt - 4)
+    lead = 'Выпадает с %d %s.' % (cnt, mobs_word)
+    chances = set(x[1][2] for x in rows if x[1][2] is not None)
+    if b and cnt > 1 and len(chances) == 1:
+        lead += ' Шанс у всех одинаковый — %s.' % pct(b[1][2])
+    elif b:
+        lead += ' Чаще всего — с монстра «%s» (%d ур.): %s.' % (b[0][0], b[0][2], pct(b[1][2]))
+    if cnt > 1 and lo is not b:
+        lead += ' Самый слабый из них — «%s», %d уровень.' % (lo[0][0], lo[0][2])
+    if b and b[1][2] < 1:
+        lead += ' Это редкий предмет: в среднем выпадает %s.' % one_in(b[1][2]).replace('1 из', 'один раз из')
+    if not b:
+        lead += ' Нужен для задания.'
+
+    rar = one_in(b[1][2]) if b and b[1][2] < 100 else ('всегда' if b else '—')
+    stats = ('<div class="stats"><div><span>Монстров</span><b>%d</b></div>'
+             '<div><span>Лучший шанс</span><b>%s</b></div><div><span>В среднем</span><b>%s</b></div><div><span>Мин. уровень</span><b>%d</b></div></div>') % (
+        cnt, pct(b[1][2]) if b else '—', rar, lo[0][2])
+
+    tr = ''.join(
+        "<tr><td data-l='Монстр'><a href='/mobs/%s/'>%s</a>%s</td><td class='n' data-l='Уровень'>%d</td><td class='n' data-l='HP'>%s</td>"
+        "<td class='n' data-l='Шанс'><b>%s</b></td><td class='n' data-l='Кол-во'>%s</td><td data-l='Где'>%s</td></tr>" % (
+            m[1], e(m[0]), ' <span class="agr">агр.</span>' if m[3] else '', m[2], num(m[4]), pct(it[2]), e(str(it[1]).replace('-', '–')),
+            ', '.join("<a href='/locations/%s/'>%s</a>" % (l[1], e(l[0])) for l in m[6][:3]) + (' <span class="muted">и ещё %d</span>' % (len(m[6]) - 3) if len(m[6]) > 3 else '') if m[6] else '<span class="muted">неизвестно</span>')
+        for m, it in rows)
+    table = ("<section><h2>С кого падает</h2><div class='scroll'><table class='stack'><thead><tr><th>Монстр</th><th class='n'>Ур.</th><th class='n'>HP</th>"
+             "<th class='n'>Шанс</th><th class='n'>Кол-во</th><th>Где искать</th></tr></thead><tbody>%s</tbody></table></div>"
+             "<p><a class='btn' href='/map/#loot=%s'>Показать на карте</a></p></section>") % (tr, e(n))
+
+    extra = ''
+    key = n.lower().replace('ё', 'е')
+    if c[0] == 'recipe':
+        target = LOW.get(re.sub(r'^рецепт:\s*', '', key))
+        if target:
+            extra += "<p>Сам предмет тоже выпадает с монстров: %s.</p>" % item_link(target)
+    else:
+        rec = LOW.get('рецепт: ' + key)
+        if rec:
+            extra += "<p>Есть и рецепт, чтобы сделать его самому: %s.</p>" % item_link(rec)
+    if extra:
+        extra = '<section><h2>Связанные предметы</h2>' + extra + '</section>'
+
+    same = [x for x in items if x != n and cat(x)[0] == c[0]]
+    same.sort(key=lambda x: min(r[0][2] for r in items[x]))
+    lvl = lo[0][2]
+    same.sort(key=lambda x: abs(min(r[0][2] for r in items[x]) - lvl))
+    chips = '<section><h2>Похожие предметы</h2><div class="chips">%s</div></section>' % ''.join(
+        "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[x], e(x)) for x in same[:8]) if same else ''
+
+    body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n%s\n'
+            '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n%s\n</article>') % (
+        c[2], e(cap(n)), e(lead), stats, table, extra, chips)
+    path = '/items/%s/' % ITEM_SLUG[n]
+    return path, page(path, title, desc, [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body,
+                      SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)
+
+
+# ---------- каталог ----------
+def catalog():
+    groups = []
+    for c in CATS:
+        ns = [n for n in items if cat(n)[0] == c[0]]
+        if not ns:
+            continue
+        ns.sort(key=lambda n: (min(r[0][2] for r in items[n]), n.lower()))
+        tr = ''.join("<tr><td data-l='Предмет'>%s</td><td class='n' data-l='Монстров'>%d</td><td class='n' data-l='Лучший шанс'>%s</td><td class='n' data-l='С уровня'>%d</td></tr>" % (
+            item_link(n, True), len(items[n]), pct(best(items[n])[1][2]) if best(items[n]) else '—', min(r[0][2] for r in items[n])) for n in ns)
+        groups.append((c, len(ns), "<section id='%s'><h2>%s <small class='muted'>%d</small></h2><div class='scroll'><table class='stack'><thead><tr><th>Предмет</th><th class='n'>Монстров</th><th class='n'>Лучший шанс</th><th class='n'>С уровня</th></tr></thead><tbody>%s</tbody></table></div></section>" % (
+            c[0], c[1], len(ns), tr)))
+    chips = '<div class="chips" style="margin-bottom:28px">' + ''.join("<a href='#%s'>%s <i>%d</i></a>" % (c[0], c[1], k) for c, k, _ in groups) + '</div>'
+    total = len(items)
+    body = ('<header class="phead"><span class="eyebrow">Справочник</span><h1>Все предметы Арены</h1><p class="lead">%d %s, которые выпадают с монстров: рецепты, снаряжение, инструменты и ресурсы. '
+            'Нажмите на предмет, чтобы узнать, с кого он падает и с каким шансом. «С уровня» — уровень самого слабого монстра, с которого он выпадает.</p></header>\n%s\n%s') % (
+        total, plural(total, 'предмет', 'предмета', 'предметов'), chips, ''.join(g[2] for g in groups))
+    return page('/items/', 'Все предметы Arena Online 2D — рецепты, снаряжение, ресурсы и где их добыть',
+                'Справочник предметов Arena Online 2D: %d предметов — рецепты, оружие, броня, инструменты и ресурсы. С каких монстров падают и с каким шансом.' % total,
+                [('Главная', '/'), ('Предметы', '/items/')], body)
+
+
+# ---------- ссылки на предметы в существующих страницах ----------
+NAV_OLD = '<a href="/mobs/">Монстры</a><a href="/locations/">Локации</a>'
+NAV_NEW = '<a href="/mobs/">Монстры</a><a href="/items/">Предметы</a><a href="/locations/">Локации</a>'
+FOOT_OLD = '<a href="/mobs/">Монстры</a><a href="/locations/">Локации</a><a href="/map/">Карта</a><a href="/tools/">'
+FOOT_NEW = '<a href="/mobs/">Монстры</a><a href="/items/">Предметы</a><a href="/locations/">Локации</a><a href="/map/">Карта</a><a href="/tools/">'
+
+
+def patch_all():
+    changed = 0
+    for dp, dn, fn in os.walk(ROOT):
+        if '/.git' in dp or '/_build' in dp:
+            continue
+        for f in fn:
+            if not f.endswith('.html'):
+                continue
+            p = os.path.join(dp, f)
+            s = open(p, encoding='utf-8').read()
+            o = s
+            s = s.replace(NAV_OLD, NAV_NEW).replace(FOOT_OLD, FOOT_NEW)
+            rel = os.path.relpath(p, ROOT)
+            if rel.startswith('mobs/') and rel != 'mobs/index.html':
+                def td(mt):
+                    name = html.unescape(mt.group(1))
+                    return "<tr><td><a href='/items/%s/'>%s</a></td>" % (ITEM_SLUG[name], mt.group(1)) if name in ITEM_SLUG else mt.group(0)
+                s = re.sub(r"<tr><td>([^<]+)</td>", td, s)
+            if rel == 'redkaya-dobycha/index.html':
+                def rk(mt):
+                    name = html.unescape(mt.group(2))
+                    return "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[name], mt.group(2)) if name in ITEM_SLUG else mt.group(0)
+                s = re.sub(r"<a href='/gde-dobyt/\?q=([^']*)'>([^<]+)</a>", rk, s)
+            if s != o:
+                open(p, 'w', encoding='utf-8').write(s)
+                changed += 1
+    return changed
+
+
+def sitemap(paths):
+    p = os.path.join(ROOT, 'sitemap.xml')
+    s = open(p, encoding='utf-8').read()
+    today = datetime.date.today().isoformat()
+    add = ''.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n' % (SITE, u, today, '0.8' if u == '/items/' else '0.6') for u in paths if (SITE + u + '<') not in s)
+    if add:
+        s = s.replace('</urlset>', add + '</urlset>')
+        open(p, 'w', encoding='utf-8').write(s)
+
+
+if __name__ == '__main__':
+    paths = ['/items/']
+    write('/items/', catalog())
+    for n in items:
+        path, s = item_page(n)
+        write(path, s)
+        paths.append(path)
+    print('страниц предметов:', len(items), '; правок в старых страницах:', patch_all())
+    sitemap(paths)

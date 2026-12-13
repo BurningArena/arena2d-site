@@ -15,7 +15,7 @@ a{color:var(--ice)}
 .logo{font:800 17px Unbounded,sans-serif;text-decoration:none;color:var(--ink);white-space:nowrap}.logo span{color:var(--red)}
 .fan{font:700 11px Manrope,sans-serif;padding:3px 8px;border-radius:999px;border:1px solid rgba(214,238,245,.3);color:#c9dcd7;vertical-align:middle;margin-left:4px}
 .nav{display:flex;gap:2px;margin-left:auto;flex-wrap:nowrap}
-@media(min-width:801px) and (max-width:980px){.nav a{padding:10px 10px}.nav a[href="/locations/"]{display:none}}
+@media(min-width:801px) and (max-width:1080px){.nav a[href="/items/"]{display:none}}@media(min-width:801px) and (max-width:980px){.nav a{padding:10px 10px}.nav a[href="/locations/"]{display:none}}
 @media(min-width:801px) and (max-width:900px){.nav a[href="/#news"]{display:none}}.nav a{flex:none;white-space:nowrap;padding:10px 12px;border-radius:999px;text-decoration:none;color:#c9dcd7;font-weight:600;font-size:15px}.nav a:hover{background:var(--glass);color:#fff}
 .top .btn{min-height:42px;padding:0 18px}
 @media(max-width:800px){.bar{flex-wrap:wrap;gap:10px}.nav{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav a{white-space:nowrap;padding:8px 12px;flex:none}.sbtn{margin-left:auto}}

@@ -13,6 +13,8 @@
   function mobLink(m) { return '<a href="/mobs/' + m[1] + '/">' + esc(m[0]) + '</a>' + (m[3] ? ' <span class="agr">агр.</span>' : ''); }
   function locLinks(ll, k) { return ll.slice(0, k).map(function (l) { return '<a href="/locations/' + l[1] + '/">' + esc(l[0]) + '</a>'; }).join(', ') + (ll.length > k ? ' <span class="muted">и ещё ' + (ll.length - k) + '</span>' : ''); }
   function mapLoc(D, slug) { var l = D.l.filter(function (x) { return x[1] === slug; })[0]; return l ? '/map/#b=' + l.slice(3, 7).join(',') : '/map/'; }
+  var TRL = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya' };
+  function itemUrl(n) { return '/items/' + String(n).toLowerCase().split('').map(function (c) { return c in TRL ? TRL[c] : c; }).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '/'; }
   function qs(k) { return new URLSearchParams(location.search).get(k) || ''; }
   function setQs(k, v) { var u = new URL(location.href); if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); history.replaceState(null, '', u); }
   function score(name, q) { var n = norm(name); if (n === q) return 0; if (n.indexOf(q) === 0) return 1; if (n.indexOf(' ' + q) >= 0) return 2; if (n.indexOf(q) >= 0) return 3; return -1; }
@@ -41,7 +43,7 @@
           D.m.forEach(function (m) { var s = score(m[0], q); if (s >= 0) out.push([s, 'Монстр', m[0], '/mobs/' + m[1] + '/', m[2] + ' ур. · ' + num(m[4]) + ' HP']); });
           D.l.forEach(function (l) { var s = score(l[0], q); if (s >= 0) out.push([s, l[2], l[0], '/locations/' + l[1] + '/', '']); });
           var items = {}; D.m.forEach(function (m) { m[7].forEach(function (it) { items[it[0]] = (items[it[0]] || 0) + 1; }); });
-          Object.keys(items).forEach(function (n) { var s = score(n, q); if (s >= 0) out.push([s + .5, 'Предмет', n, '/gde-dobyt/?q=' + encodeURIComponent(n), 'падает с ' + items[n] + ' ' + (items[n] % 10 === 1 && items[n] % 100 !== 11 ? 'монстра' : 'монстров')]); });
+          Object.keys(items).forEach(function (n) { var s = score(n, q); if (s >= 0) out.push([s + .5, 'Предмет', n, itemUrl(n), 'падает с ' + items[n] + ' ' + (items[n] % 10 === 1 && items[n] % 100 !== 11 ? 'монстра' : 'монстров')]); });
           D.r.forEach(function (r) { var s = score(r[0], q); if (s >= 0) out.push([s + .5, r[1], r[0], '/gde-dobyt/?q=' + encodeURIComponent(r[0]), 'мастерство ' + r[2]]); });
           TOOLS.forEach(function (t) { if (norm(t[2]).indexOf(q) >= 0 || norm(t[0]).indexOf(q) >= 0) out.push([4, 'Раздел', t[0], t[1], '']); });
           out.sort(function (a, b) { return a[0] - b[0] || a[2].localeCompare(b[2], 'ru'); });
@@ -112,7 +114,7 @@
       });
       hits.slice(0, 6 - Math.min(4, res.length)).forEach(function (h) {
         var rows = idx[h[1]].slice().sort(function (a, b) { return (b[1][2] || 0) - (a[1][2] || 0) || a[0][2] - b[0][2]; });
-        html += '<section class="tres"><h2>' + esc(h[1]) + ' <small>падает с ' + rows.length + ' ' + (rows.length % 10 === 1 && rows.length % 100 !== 11 ? 'монстра' : 'монстров') + '</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Монстр</th><th class="n">Ур.</th><th class="n">HP</th><th class="n">Шанс</th><th class="n">Кол-во</th><th>Где искать</th></tr></thead><tbody>'
+        html += '<section class="tres"><h2><a href="' + itemUrl(h[1]) + '">' + esc(h[1]) + '</a> <small>падает с ' + rows.length + ' ' + (rows.length % 10 === 1 && rows.length % 100 !== 11 ? 'монстра' : 'монстров') + '</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Монстр</th><th class="n">Ур.</th><th class="n">HP</th><th class="n">Шанс</th><th class="n">Кол-во</th><th>Где искать</th></tr></thead><tbody>'
           + rows.map(function (x) { var m = x[0], it = x[1]; return '<tr><td data-l="Монстр">' + mobLink(m) + '</td><td class="n" data-l="Уровень">' + m[2] + '</td><td class="n" data-l="HP">' + num(m[4]) + '</td><td class="n" data-l="Шанс"><b>' + pct(it[2]) + '</b></td><td class="n" data-l="Кол-во">' + esc(it[1]) + '</td><td data-l="Где">' + (m[6].length ? locLinks(m[6], 2) : '<span class="muted">неизвестно</span>') + '</td></tr>'; }).join('')
           + '</tbody></table></div><p><a class="btn" href="/map/#loot=' + encodeURIComponent(h[1]) + '">Показать на карте</a></p></section>';
       });
