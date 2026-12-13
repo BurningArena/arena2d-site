@@ -62,7 +62,8 @@ def news_page(i, n):
         e(n.get('tag', 'Новости')), e(n['title']), e(n['date']), rudate(n['date']),
         ('<p class="lead">%s</p>' % e(n['text'])) if n.get('text') else '',
         ('<ul class="nlist">%s</ul>' % items) if items else '',
-        ('<p><a class="btn hot" href="%s">Обсудить на форуме</a></p>' % e(fl)) if fl else '',
+        ('<p class="btns">%s%s</p>' % (('<a class="btn hot" href="%s">Открыть раздел</a> ' % e(n['link'])) if (n.get('link') or '').startswith('/') else '',
+                                        ('<a class="btn%s" href="%s">Обсудить на форуме</a>' % ('' if n.get('link') else ' hot', e(fl))) if fl else '')) if fl or n.get('link') else '',
         ''.join(post_card(x) for x in others))
     desc = n.get('text') or n['title']
     if n.get('items'):
