@@ -198,6 +198,20 @@ def run(only=None):
         sub = 'Падает с: ' + ', '.join(r[0][0] for r in srt[:3]) + (' и ещё %d' % (cnt - 3) if cnt > 3 else '')
         card(IT.cat(name)[2], IT.cap(name), sub, [('Лучший шанс', IT.pct(b[1][2]) if b else '—'), ('Монстров', str(cnt)), ('С уровня', str(lo))],
              None, os.path.join(ROOT, 'img/og/items/%s.jpg' % IT.ITEM_SLUG[name])); n += 1
+    # предметы, которые делаются крафтом, и ресурсы для крафта
+    for name, kind in IT.CRAFT.items():
+        key = IT._n(name)
+        if kind == 'made':
+            r = IT.RECIPES[IT.BY_RESULT[key]]
+            sub = 'Делается по рецепту: ' + ', '.join('%s × %s' % (a, b) for a, b in r['ingredients'][:3]) + ('…' if len(r['ingredients']) > 3 else '')
+            st = [('Ремесло', r.get('skill') or '—'), ('Мастерство', str(r.get('level') if r.get('level') is not None else '—'))]
+            eb = IT.cat(name)[2]
+        else:
+            uses = IT.USED_IN.get(key, [])
+            sub = 'Нужен для крафта: ' + ', '.join(re.sub(r'^рецепт:\s*', '', k, flags=re.I) for k, _ in uses[:3]) + (' и др.' if len(uses) > 3 else '')
+            st = [('Нужен в рецептах', str(len(uses)))]
+            eb = 'Ресурс для крафта'
+        card(eb, IT.cap(name), sub, st, None, os.path.join(ROOT, 'img/og/items/%s.jpg' % IT.ITEM_SLUG[name])); n += 1
     print('картинок:', n)
 
 

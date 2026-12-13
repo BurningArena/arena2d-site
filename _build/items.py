@@ -62,8 +62,8 @@ CATS = [
     ('recipe', 'Рецепты', 'Рецепт', lambda n: n.lower().startswith('рецепт')),
     ('tool', 'Инструменты', 'Инструмент', lambda n: re.search(r'(^|\s)(пила|кирка|тигель|скребок|топор)', n.lower())),
     ('elixir', 'Эликсиры', 'Эликсир', lambda n: n.lower().startswith('эликсир')),
-    ('gear', 'Оружие и снаряжение', 'Снаряжение', lambda n: re.search(r'меч|щит|шлем|штаны|сапоги|ботинки|боты|накидка|плащ|броня|доспех|куртка|жакет|панцирь|потрошитель', n.lower())),
-    ('res', 'Ресурсы и трофеи', 'Ресурс', lambda n: re.search(r'руда|шкура|кост|коготь|клык|хвост|мясо|уголь', n.lower())),
+    ('gear', 'Оружие и снаряжение', 'Снаряжение', lambda n: re.search(r'меч|щит|шлем|штаны|сапоги|ботинки|боты|накидка|плащ|броня|доспех|куртка|жакет|панцирь|потрошитель|громовержец', n.lower())),
+    ('res', 'Ресурсы и трофеи', 'Ресурс', lambda n: re.search(r'руда|шкура|кост|коготь|клык|хвост|мясо|уголь|слиток|доска|кожа|ниток', n.lower())),
     ('misc', 'Прочее', 'Предмет', lambda n: True),
 ]
 
@@ -102,6 +102,24 @@ for _k, _r in RECIPES.items():
         USED_IN.setdefault(_n(_a), []).append((_k, _q))
 assert len(set(ITEM_SLUG.values())) == len(ITEM_SLUG), 'совпали адреса предметов'
 LOW = {n.lower().replace('ё', 'е'): n for n in items}
+
+# Предметы, которые не падают с монстров, но есть в рецептах: снаряжение, которое только крафтится,
+# и ингредиенты (слитки, доски, кожа, нитки, платина). Для них тоже делаются страницы.
+CRAFT = {}  # имя -> 'made' (делается по рецепту) или 'ingr' (ингредиент)
+for _k, _r in RECIPES.items():
+    if _k.startswith('_') or not _r.get('ingredients'):
+        continue
+    _res = re.sub(r'^рецепт:\s*', '', _k, flags=re.I)
+    if not _res.lower().startswith('починки') and _n(_res) not in LOW:
+        CRAFT.setdefault(_res, 'made')
+    for _a, _q in _r['ingredients']:
+        if _n(_a) not in LOW and _a not in CRAFT:
+            CRAFT[_a] = 'ingr'
+for _c in CRAFT:
+    ITEM_SLUG[_c] = slug(_c)
+    LOW[_n(_c)] = _c
+assert len(set(ITEM_SLUG.values())) == len(ITEM_SLUG), 'совпали адреса предметов'
+
 
 
 def sort_rows(rows):
@@ -276,22 +294,90 @@ def item_page(n):
                       SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)
 
 
+# ---------- страница предмета, который не падает с монстров ----------
+def craft_page(n):
+    key = _n(n)
+    rk = BY_RESULT.get(key)
+    uses = sorted(USED_IN.get(key, []), key=lambda x: (RECIPES[x[0]].get('level') or 0, x[0].lower()))
+    c = cat(n)
+    blocks, stats = [], []
+    if rk:
+        r = RECIPES[rk]
+        rname = cap(re.sub(r'^рецепт:\s*', '', rk, flags=re.I))
+        drops = len(items.get(rk, []))
+        lead = '%s не выпадает с монстров — его делают сами по рецепту. Нужно ремесло %s%s.' % (
+            cap(n), r.get('skill') or '—', (', мастерство %s' % r['level']) if r.get('level') not in (None, '') else '')
+        if drops:
+            lead += ' Сам рецепт падает с %d %s.' % (drops, plural(drops, 'монстра', 'монстров', 'монстров'))
+        stats = [('Ремесло', e(r.get('skill') or '—')), ('Мастерство', e(r.get('level') if r.get('level') is not None else '—')),
+                 ('Ингредиентов', str(len(r['ingredients']))), ('Рецепт падает с', ('%d %s' % (drops, plural(drops, 'монстра', 'монстров', 'монстров'))) if drops else '—')]
+        ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
+        how = []
+        if r.get('tools'):
+            how.append('инструмент: ' + ', '.join(e(t) for t in r['tools']))
+        if r.get('station'):
+            how.append('у объекта ' + e(r['station']))
+        rlink = ("<a href='/items/%s/'>рецепт «%s»</a>" % (ITEM_SLUG[rk], e(rname))) if rk in ITEM_SLUG else 'рецепт «%s»' % e(rname)
+        blocks.append('<section><h2>Как сделать</h2><p>Нужен %s. Из чего: %s.</p>%s%s</section>' % (
+            rlink, ing, ('<p class="muted">%s.</p>' % cap('; '.join(how))) if how else '',
+            ('<p class="muted">Источник: архив базы знаний %s.</p>' % e(r['source'])) if r.get('source') else ''))
+        if drops:
+            blocks.append("<p><a class='btn' href='/items/%s/'>С кого падает рецепт</a></p>" % ITEM_SLUG[rk])
+    else:
+        lead = '%s — ресурс для крафта. С монстров не выпадает; нужен в %d %s.' % (cap(n), len(uses), plural(len(uses), 'рецепте', 'рецептах', 'рецептах'))
+        tot = sum(q for _, q in uses)
+        skills = sorted({RECIPES[k].get('skill') for k, _ in uses if RECIPES[k].get('skill')})
+        stats = [('Нужен в рецептах', str(len(uses))), ('Всего на все', '× %d' % tot), ('Ремёсла', e(', '.join(skills) or '—'))]
+    if uses:
+        li = []
+        for rk2, q in uses:
+            r2 = RECIPES[rk2]
+            nm = cap(re.sub(r'^рецепт:\s*', '', rk2, flags=re.I))
+            nm = 'Починка ' + nm[8:] if nm.lower().startswith('починки ') else nm
+            lk = "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[rk2], e(nm)) if rk2 in ITEM_SLUG else e(nm)
+            li.append('<li>%s — × %s <span class="muted">(%s%s)</span></li>' % (lk, e(q), e(r2.get('skill') or ''), (' %s' % e(r2['level'])) if r2.get('level') not in (None, '') else ''))
+        blocks.append('<section><h2>Нужен для крафта <small class="muted">%d</small></h2><ul class="uses">%s</ul></section>' % (len(uses), ''.join(li)))
+    blocks.append(('<section class="trade"><h2>Купить или продать</h2><p>Объявления игроков — в разделе «Торговля» на форуме.</p><p>'
+                   '<a class="btn" href="%s/search.php?keywords=%s&amp;fid%%5B%%5D=%d&amp;sc=1&amp;sr=topics&amp;sf=titleonly">Найти объявления</a> '
+                   '<a class="btn" href="%s/viewforum.php?f=%d">Куплю</a> <a class="btn" href="%s/viewforum.php?f=%d">Продам</a></p></section>') % (
+        FORUM, quote(n), TRADE_CAT, FORUM, BUY_F, FORUM, SELL_F))
+    st = '<div class="stats">%s</div>' % ''.join('<div><span>%s</span><b>%s</b></div>' % (a, b) for a, b in stats)
+    body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n'
+            '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n</article>') % (
+        c[2] if rk else 'Ресурс для крафта', e(cap(n)), e(lead), st, '\n'.join(blocks))
+    path = '/items/%s/' % ITEM_SLUG[n]
+    if rk:
+        title = '%s — как сделать в Arena Online 2D: рецепт и состав' % cap(n)
+        desc = '%s в Arena Online 2D делается по рецепту: %s. Ремесло %s%s.' % (
+            cap(n), ', '.join('%s × %s' % (a, b) for a, b in RECIPES[rk]['ingredients']), RECIPES[rk].get('skill') or '',
+            (', мастерство %s' % RECIPES[rk]['level']) if RECIPES[rk].get('level') not in (None, '') else '')
+    else:
+        title = '%s — для чего нужен в Arena Online 2D: рецепты' % cap(n)
+        desc = '%s в Arena Online 2D нужен в %d рецептах: %s.' % (cap(n), len(uses), ', '.join(cap(re.sub(r'^рецепт:\s*', '', k, flags=re.I)) for k, _ in uses[:5]))
+    img = SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None
+    return path, page(path, title, desc[:240], [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body, img)
+
+
 # ---------- каталог ----------
 def catalog():
     groups = []
     for c in CATS:
         ns = [n for n in items if cat(n)[0] == c[0]]
-        if not ns:
+        cr = sorted([n for n in CRAFT if cat(n)[0] == c[0]], key=lambda n: n.lower())
+        if not ns and not cr:
             continue
         ns.sort(key=lambda n: (min(r[0][2] for r in items[n]), n.lower()))
         tr = ''.join("<tr><td data-l='Предмет'>%s</td><td class='n' data-l='Монстров'>%d</td><td class='n' data-l='Лучший шанс'>%s</td><td class='n' data-l='С уровня'>%d</td></tr>" % (
             item_link(n, True), len(items[n]), pct(best(items[n])[1][2]) if best(items[n]) else '—', min(r[0][2] for r in items[n])) for n in ns)
+        tr += ''.join("<tr><td data-l='Предмет'>%s</td><td class='n' data-l='Монстров'>—</td><td class='n' data-l='Лучший шанс'>%s</td><td class='n' data-l='С уровня'>—</td></tr>" % (
+            item_link(n, True), 'крафт' if CRAFT[n] == 'made' else 'ресурс') for n in cr)
+        ns = ns + cr
         groups.append((c, len(ns), "<section id='%s'><h2>%s <small class='muted'>%d</small></h2><div class='scroll'><table class='stack'><thead><tr><th>Предмет</th><th class='n'>Монстров</th><th class='n'>Лучший шанс</th><th class='n'>С уровня</th></tr></thead><tbody>%s</tbody></table></div></section>" % (
             c[0], c[1], len(ns), tr)))
     chips = '<div class="chips" style="margin-bottom:28px">' + ''.join("<a href='#%s'>%s <i>%d</i></a>" % (c[0], c[1], k) for c, k, _ in groups) + '</div>'
-    total = len(items)
-    body = ('<header class="phead"><span class="eyebrow">Справочник</span><h1>Все предметы Арены</h1><p class="lead">%d %s, которые выпадают с монстров: рецепты, снаряжение, инструменты и ресурсы. '
-            'Нажмите на предмет, чтобы узнать, с кого он падает и с каким шансом. «С уровня» — уровень самого слабого монстра, с которого он выпадает.</p></header>\n%s\n%s') % (
+    total = len(items) + len(CRAFT)
+    body = ('<header class="phead"><span class="eyebrow">Справочник</span><h1>Все предметы Арены</h1><p class="lead">%d %s: рецепты, снаряжение, инструменты и ресурсы — и то, что выпадает с монстров, и то, что делается крафтом. '
+            'Нажмите на предмет, чтобы узнать, с кого он падает или как его сделать. «С уровня» — уровень самого слабого монстра, с которого он выпадает.</p></header>\n%s\n%s') % (
         total, plural(total, 'предмет', 'предмета', 'предметов'), chips, ''.join(g[2] for g in groups))
     return page('/items/', 'Все предметы Arena Online 2D — рецепты, снаряжение, ресурсы и где их добыть',
                 'Справочник предметов Arena Online 2D: %d предметов — рецепты, оружие, броня, инструменты и ресурсы. С каких монстров падают и с каким шансом.' % total,
@@ -351,5 +437,9 @@ if __name__ == '__main__':
         path, s = item_page(n)
         write(path, s)
         paths.append(path)
-    print('страниц предметов:', len(items), '; правок в старых страницах:', patch_all())
+    for n in CRAFT:
+        path, s = craft_page(n)
+        write(path, s)
+        paths.append(path)
+    print('страниц предметов:', len(items), '+ крафтовых:', len(CRAFT), '; правок в старых страницах:', patch_all())
     sitemap(paths)
