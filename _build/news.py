@@ -48,7 +48,7 @@ RSS_LINK = '<link rel="alternate" type="application/rss+xml" title="Новост
 
 
 def with_rss(s):
-    return s.replace('<link rel="stylesheet" href="/assets/site.css">', '<link rel="stylesheet" href="/assets/site.css">\n' + RSS_LINK, 1)
+    return s.replace('<link rel="stylesheet" href="/assets/site.css?v=2">', '<link rel="stylesheet" href="/assets/site.css?v=2">\n' + RSS_LINK, 1)
 
 
 def news_page(i, n):
