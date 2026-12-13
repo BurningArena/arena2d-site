@@ -8,6 +8,7 @@
 Папка _build не публикуется на GitHub Pages.
 """
 import html, json, os, re, datetime
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://arena2d-fans.ru'
@@ -82,6 +83,23 @@ for m in D['m']:
 ITEM_SLUG = {n: slug(n) for n in items}
 _RP = os.path.join(ROOT, 'assets/recipes.json')
 RECIPES = json.load(open(_RP, encoding='utf-8')) if os.path.exists(_RP) else {}
+FORUM = 'https://forum.arena2d-fans.ru'
+BUY_F, SELL_F, TRADE_CAT = 14, 15, 13
+
+
+def _n(x):
+    return x.lower().replace('ё', 'е').strip()
+
+
+BY_RESULT, USED_IN = {}, {}
+for _k, _r in RECIPES.items():
+    if _k.startswith('_') or not _r.get('ingredients'):
+        continue
+    _res = re.sub(r'^рецепт:\s*', '', _k, flags=re.I)
+    if not _res.lower().startswith('починки'):
+        BY_RESULT[_n(_res)] = _k
+    for _a, _q in _r['ingredients']:
+        USED_IN.setdefault(_n(_a), []).append((_k, _q))
 assert len(set(ITEM_SLUG.values())) == len(ITEM_SLUG), 'совпали адреса предметов'
 LOW = {n.lower().replace('ё', 'е'): n for n in items}
 
@@ -205,8 +223,43 @@ def item_page(n):
         rec = LOW.get('рецепт: ' + key)
         if rec:
             extra += "<p>Есть и рецепт, чтобы сделать его самому: %s.</p>" % item_link(rec)
-    if extra:
+    craft = ''
+    rk = BY_RESULT.get(key) if c[0] != 'recipe' else None
+    if rk:
+        r = RECIPES[rk]
+        ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
+        how = []
+        if r.get('skill'):
+            how.append('ремесло %s%s' % (e(r['skill']), (', мастерство %s' % e(r['level'])) if r.get('level') not in (None, '') else ''))
+        if r.get('tools'):
+            how.append('инструмент: ' + ', '.join(e(t) for t in r['tools']))
+        if r.get('station'):
+            how.append('у объекта ' + e(r['station']))
+        rname = cap(re.sub(r'^рецепт:\s*', '', rk, flags=re.I))
+        rlink = ("<a href='/items/%s/'>рецепт «%s»</a>" % (ITEM_SLUG[rk], e(rname))) if rk in ITEM_SLUG else '<a href="/recepty/?q=%s">рецепт «%s»</a>' % (e(rname), e(rname))
+        craft = ('<section><h2>Как сделать самому</h2><p>Нужен %s. Из чего: %s.</p>%s</section>') % (
+            rlink, ing, ('<p class="muted">%s.</p>' % cap('; '.join(how))) if how else '')
+        extra = extra.replace("<p>Есть и рецепт, чтобы сделать его самому: %s.</p>" % item_link(LOW.get('рецепт: ' + key) or rk), '') if LOW.get('рецепт: ' + key) else extra
+    used = ''
+    uses = sorted(USED_IN.get(key, []), key=lambda x: (RECIPES[x[0]].get('level') or 0, x[0].lower()))
+    if uses:
+        li = []
+        for rk2, q in uses:
+            r2 = RECIPES[rk2]
+            nm = cap(re.sub(r'^рецепт:\s*', '', rk2, flags=re.I))
+            nm = 'Починка ' + nm[8:] if nm.lower().startswith('починки ') else nm
+            lk = "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[rk2], e(nm)) if rk2 in ITEM_SLUG else '<a href="/recepty/?q=%s">%s</a>' % (e(nm), e(nm))
+            li.append('<li>%s — × %s <span class="muted">(%s%s)</span></li>' % (lk, e(q), e(r2.get('skill') or ''), (' %s' % e(r2['level'])) if r2.get('level') not in (None, '') else ''))
+        used = '<section><h2>Нужен для крафта <small class="muted">%d</small></h2><ul class="uses">%s</ul></section>' % (len(uses), ''.join(li))
+    q = quote(n)
+    trade = ('<section class="trade"><h2>Купить или продать</h2><p>Объявления игроков — в разделе «Торговля» на форуме.</p><p>'
+             '<a class="btn" href="%s/search.php?keywords=%s&amp;fid%%5B%%5D=%d&amp;sc=1&amp;sr=topics&amp;sf=titleonly">Найти объявления</a> '
+             '<a class="btn" href="%s/viewforum.php?f=%d">Куплю</a> <a class="btn" href="%s/viewforum.php?f=%d">Продам</a></p></section>') % (
+        FORUM, q, TRADE_CAT, FORUM, BUY_F, FORUM, SELL_F)
+    if extra.strip():
         extra = '<section><h2>Связанные предметы</h2>' + extra + '</section>'
+    else:
+        extra = ''
 
     same = [x for x in items if x != n and cat(x)[0] == c[0]]
     same.sort(key=lambda x: min(r[0][2] for r in items[x]))
@@ -217,7 +270,7 @@ def item_page(n):
 
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n%s\n</article>') % (
-        c[2], e(cap(n)), e(lead), stats, comp + table, extra, chips)
+        c[2], e(cap(n)), e(lead), stats, comp + craft + table + used + trade, extra, chips)
     path = '/items/%s/' % ITEM_SLUG[n]
     return path, page(path, title, desc, [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body,
                       SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)
