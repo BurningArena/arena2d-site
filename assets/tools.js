@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var DBP = null;
-  function db() { return DBP || (DBP = fetch('/assets/db.json?v=2').then(function (r) { return r.json(); })); }
+  function db() { return DBP || (DBP = fetch('/assets/db.json?v=3').then(function (r) { return r.json(); })); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function norm(s) { return String(s).toLowerCase().replace(/ё/g, 'е').trim(); }
@@ -118,7 +118,7 @@
     D.m.forEach(function (m) { m[7].forEach(function (it) { if (it[0] === 'золотые монеты') return; (idx[it[0]] = idx[it[0]] || []).push([m, it]); }); });
     var names = Object.keys(idx).concat(D.r.map(function (r) { return r[0]; }));
     box.innerHTML = '<div class="tbar"><label class="fld grow"><span>Предмет, дерево или рудник</span><input id="lq" type="search" list="ld" placeholder="Например: шкура медведя" autocomplete="off"></label><datalist id="ld">' + names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist></div>'
-      + '<div class="chips tpop">' + ['шкура волка', 'Клык Жизни', 'Эликсир ловкости', 'Толстая шкура', 'кедр', 'железный рудник'].map(function (n) { return '<button type="button">' + esc(n) + '</button>'; }).join('') + '</div><div id="lr"></div>';
+      + '<div class="chips tpop">' + ['шкура волка', 'шкура медведя', 'медная руда', 'кости гоблина', 'кедр', 'железный рудник'].map(function (n) { return '<button type="button">' + esc(n) + '</button>'; }).join('') + '</div><div id="lr"></div>';
     var q = box.querySelector('#lq'), r = box.querySelector('#lr');
     box.querySelector('.tpop').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { q.value = b.textContent; go(); } });
     q.addEventListener('input', go);
