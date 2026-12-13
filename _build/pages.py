@@ -113,8 +113,9 @@ def recipes_page(data):
                 nlink, resh, skill_html(rec[n]), ingr_html(rec[n]) + (extra_html(rec[n]) if known(rec[n]) else ''), ('%d %s' % (cnt, IT.plural(cnt, 'монстра', 'монстров', 'монстров'))) if cnt else '—'))
         secs.append("<section id='%s'><h2>%s <small class='muted'>%d</small></h2><div class='scroll'><table class='stack'><thead><tr><th>Рецепт</th><th>Получается</th><th>Ремесло</th><th>Состав</th><th class='n'>Падает с</th></tr></thead><tbody>%s</tbody></table></div></section>" % (
             gk, gt, len(ns), ''.join(rows)))
-    srcs = sorted({r.get('source') for r in rec.values() if r.get('source')})
-    src_note = ('<p class="muted">Источник составов: %s. Это архив базы знаний игры — если в нынешней Арене рецепт изменился, сообщите нам.</p>' % e('; '.join(srcs))) if srcs else ''
+    yrs = sorted({re.search(r'(\d{4})\s*$', r['source']).group(1) for r in rec.values() if r.get('source') and re.search(r'(\d{4})\s*$', r['source'])})
+    yr = (yrs[0] if len(yrs) == 1 else '%s–%s' % (yrs[0], yrs[-1])) if yrs else ''
+    src_note = ('<p class="muted">Источник составов: архив базы знаний kb.arena.ru (%s). Если в нынешней Арене рецепт изменился, сообщите нам.</p>' % e(yr)) if yrs else ''
     ask = ('<div class="ask"><h2>Знаете, из чего делается?</h2><p>Состав рецептов собираем вместе с игроками. Откройте рецепт в игре и пришлите: '
            'название, ремесло и мастерство, все ингредиенты с количеством. Лучше со скриншотом.</p><p>%s'
            '<button type="button" class="btn" data-report>Сообщить на сайте</button></p></div>') % (
