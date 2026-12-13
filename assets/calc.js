@@ -116,6 +116,7 @@
           + (s.ops ? '<li>' + s.ops + ' ' + pl(s.ops, 'раз', 'раза', 'раз') + ' по ' + v.in.map(function (y) { return y[1] + ' ' + esc(y[0]); }).join(' + ') + ' → ' + v.q + ' шт.</li>' : '')
           + '<li>Инструмент: ' + (vs.length > 1 ? '<select data-pick="' + esc(s.name) + '">' + vs.map(function (x, i) { return '<option value="' + i + '"' + (x === v ? ' selected' : '') + '>' + esc(x.t) + ' (' + x.in[0][1] + ' → ' + x.q + ')</option>'; }).join('') + '</select> ' + (v.tu ? '<a href="' + v.tu + '">о нём</a>' : '') : nm(v.t)) + '</li>'
           + '<li>Умение: ' + lvl(v.sk, v.lv) + '</li>'
+          + (v.st ? '<li>Где: ' + esc(v.st) + '</li>' : '')
           + (s.extra > 0 ? '<li class="muted">Останется лишних: ' + s.extra + ' шт.</li>' : '')
           + '<li>Нужно ' + num(s.need) + ' шт. ' + haveInput(s.name, s.need) + '</li>'
           + '</ul></article>';

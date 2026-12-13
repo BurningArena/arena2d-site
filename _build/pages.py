@@ -287,7 +287,7 @@ def calc_data(data):
         if not u:
             continue
         P.setdefault(u['output'][0], []).append({'t': tool, 'in': u['input'], 'q': u['output'][1], 'sk': u['skill'], 'lv': u.get('level'),
-                                                 'imp': tool.startswith('улучш'), 'tu': link(tool)})
+                                                 'imp': tool.startswith('улучш'), 'tu': link(tool), 'st': u.get('station') or ''})
     for v in P.values():
         v.sort(key=lambda x: x['imp'])
     best = {}
@@ -331,7 +331,7 @@ def calc_page(data):
             'какие нужны инструменты и умения, и что получится в конце.</p></header>'
             '<div id="calc" class="calc"><noscript><p>Для калькулятора нужен JavaScript.</p></noscript></div>'
             '<script id="calc-data" type="application/json">%s</script>'
-            '<script src="/assets/calc.js?v=1" defer></script>') % js
+            '<script src="/assets/calc.js?v=2" defer></script>') % js
     return IT.page('/kalkulyator/', 'Калькулятор крафта Arena Online 2D — сколько руды, досок и кожи нужно',
                    'Калькулятор крафта Arena Online 2D: путь от руды, брёвен и шкур через слитки, доски и кожу до готовой вещи. Количество сырья, инструменты, умения и цены.',
                    [('Главная', '/'), ('Инструменты', '/tools/'), ('Калькулятор крафта', '/kalkulyator/')], body)

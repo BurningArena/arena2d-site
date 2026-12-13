@@ -429,6 +429,8 @@ def use_block(n):
     out = '<section><h2>Как пользоваться</h2><p>%s</p>' % ' '.join(bits)
     if req:
         out += '<p class="muted">Нужно: %s. Инструмент должен лежать в котомке; используется двойным щелчком.</p>' % ' '.join(req)
+    if u.get('station'):
+        out += '<p>Где: %s.</p>' % e(u['station'])
     if u.get('note'):
         out += '<p>%s</p>' % e(u['note'])
     return out + '</section>'
