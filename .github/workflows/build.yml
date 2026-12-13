@@ -9,6 +9,7 @@ on:
       - news.json
       - assets/recipes.json
       - assets/resources.json
+      - assets/item_ids.json
       - assets/db.json
       - _build/**
   workflow_dispatch:
@@ -35,6 +36,7 @@ jobs:
           pip install pillow cairocffi
       - name: Сборка
         run: |
+          python3 _build/icons.py
           python3 _build/pages.py
           python3 _build/og.py
           python3 _build/items.py

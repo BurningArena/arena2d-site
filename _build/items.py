@@ -83,6 +83,18 @@ for m in D['m']:
 ITEM_SLUG = {n: slug(n) for n in items}
 _RP = os.path.join(ROOT, 'assets/recipes.json')
 RECIPES = json.load(open(_RP, encoding='utf-8')) if os.path.exists(_RP) else {}
+_ID = os.path.join(ROOT, 'assets/item_ids.json')
+ICON_IDS = json.load(open(_ID, encoding='utf-8')) if os.path.exists(_ID) else {}
+ICON_BY_N = {k.lower().replace('ё', 'е'): v for k, v in ICON_IDS.items()}
+
+
+def ico(n, cls='ico'):
+    i = ICON_BY_N.get(n.lower().replace('ё', 'е'))
+    if i and os.path.exists(os.path.join(ROOT, 'img/icons/%d.png' % i)):
+        return '<img class="%s" src="/img/icons/%d.png" width="36" height="36" alt="" loading="lazy">' % (cls, i)
+    return ''
+
+
 FORUM = 'https://forum.arena2d-fans.ru'
 BUY_F, SELL_F, TRADE_CAT = 14, 15, 13
 
@@ -155,8 +167,8 @@ def best(rows):
     return max(r, key=lambda x: (x[1][2], -x[0][2])) if r else None
 
 
-def item_link(n, c=False):
-    return "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[n], e(cap(n) if c else n))
+def item_link(n, c=False, icon=False):
+    return "<a href='/items/%s/'>%s%s</a>" % (ITEM_SLUG[n], ico(n, 'ico s') if icon else '', e(cap(n) if c else n))
 
 
 # ---------- общий каркас ----------
@@ -243,7 +255,7 @@ def item_page(n):
     if c[0] == 'recipe':
         r = RECIPES.get(n) or {}
         if r.get('ingredients'):
-            ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
+            ing = ', '.join(('%s × %s' % (item_link(a, icon=True), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
             sk = (e(r.get('skill') or '') + (', мастерство %s' % e(r['level']) if r.get('level') not in (None, '') else '')).strip(' ·')
             res = re.sub(r'^рецепт:\s*', '', n, flags=re.I)
             how = []
@@ -269,7 +281,7 @@ def item_page(n):
     rk = BY_RESULT.get(key) if c[0] != 'recipe' else None
     if rk:
         r = RECIPES[rk]
-        ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
+        ing = ', '.join(('%s × %s' % (item_link(a, icon=True), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
         how = []
         if r.get('skill'):
             how.append('ремесло %s%s' % (skill_link(r['skill']), (', мастерство %s' % e(r['level'])) if r.get('level') not in (None, '') else ''))
@@ -290,7 +302,7 @@ def item_page(n):
             r2 = RECIPES[rk2]
             nm = cap(re.sub(r'^рецепт:\s*', '', rk2, flags=re.I))
             nm = 'Починка ' + nm[8:] if nm.lower().startswith('починки ') else nm
-            lk = "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[rk2], e(nm)) if rk2 in ITEM_SLUG else '<a href="/recepty/?q=%s">%s</a>' % (e(nm), e(nm))
+            lk = "<a href='/items/%s/'>%s%s</a>" % (ITEM_SLUG[rk2], ico(rk2, 'ico s'), e(nm)) if rk2 in ITEM_SLUG else '<a href="/recepty/?q=%s">%s</a>' % (e(nm), e(nm))
             li.append('<li>%s — × %s <span class="muted">(%s%s)</span></li>' % (lk, e(q), e(r2.get('skill') or ''), (' %s' % e(r2['level'])) if r2.get('level') not in (None, '') else ''))
         used = '<section><h2>Нужен для крафта <small class="muted">%d</small></h2><ul class="uses">%s</ul></section>' % (len(uses), ''.join(li))
     q = quote(n)
@@ -308,11 +320,11 @@ def item_page(n):
     lvl = lo[0][2]
     same.sort(key=lambda x: abs(min(r[0][2] for r in items[x]) - lvl))
     chips = '<section><h2>Похожие предметы</h2><div class="chips">%s</div></section>' % ''.join(
-        "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[x], e(x)) for x in same[:8]) if same else ''
+        "<a href='/items/%s/'>%s%s</a>" % (ITEM_SLUG[x], ico(x, 'ico s'), e(x)) for x in same[:8]) if same else ''
 
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n%s\n</article>') % (
-        c[2], e(cap(n)), e(lead), stats, comp + craft + table + res_blocks(n)[0] + chain_blocks(n) + used + res_blocks(n)[1] + trade, extra, chips)
+        c[2], ico(n, 'ico big') + e(cap(n)), e(lead), stats, comp + craft + table + res_blocks(n)[0] + chain_blocks(n) + used + res_blocks(n)[1] + trade, extra, chips)
     path = '/items/%s/' % ITEM_SLUG[n]
     return path, page(path, title, desc, [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body,
                       SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)
@@ -387,7 +399,7 @@ def names_html(ns, q=False):
     out = []
     for x in ns:
         if x in ITEM_SLUG or _n(x) in LOW:
-            out.append(item_link(LOW.get(_n(x), x)))
+            out.append(item_link(LOW.get(_n(x), x), icon=True))
         elif q:
             out.append("<a href='/gde-dobyt/?q=%s'>%s</a>" % (quote(x), e(x)))
         else:
@@ -431,7 +443,7 @@ def craft_page(n):
             lead += ' Сам рецепт падает с %d %s.' % (drops, plural(drops, 'монстра', 'монстров', 'монстров'))
         stats = [('Ремесло', e(r.get('skill') or '—')), ('Мастерство', e(r.get('level') if r.get('level') is not None else '—')),
                  ('Ингредиентов', str(len(r['ingredients']))), ('Рецепт падает с', ('%d %s' % (drops, plural(drops, 'монстра', 'монстров', 'монстров'))) if drops else '—')]
-        ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
+        ing = ', '.join(('%s × %s' % (item_link(a, icon=True), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
         how = []
         if r.get('tools'):
             how.append('инструмент: ' + tools_html(r['tools']))
@@ -487,7 +499,7 @@ def craft_page(n):
             r2 = RECIPES[rk2]
             nm = cap(re.sub(r'^рецепт:\s*', '', rk2, flags=re.I))
             nm = 'Починка ' + nm[8:] if nm.lower().startswith('починки ') else nm
-            lk = "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[rk2], e(nm)) if rk2 in ITEM_SLUG else e(nm)
+            lk = "<a href='/items/%s/'>%s%s</a>" % (ITEM_SLUG[rk2], ico(rk2, 'ico s'), e(nm)) if rk2 in ITEM_SLUG else e(nm)
             li.append('<li>%s%s <span class="muted">(%s%s)</span></li>' % (lk, '' if CRAFT.get(n) == 'tool' else ' — × %s' % e(q), e(r2.get('skill') or ''), (' %s' % e(r2['level'])) if r2.get('level') not in (None, '') else ''))
         blocks.append('<section><h2>%s <small class="muted">%d</small></h2><ul class="uses">%s</ul></section>' % (
             'Используется в рецептах' if CRAFT.get(n) == 'tool' else 'Нужен для крафта', len(uses), ''.join(li)))
@@ -500,7 +512,7 @@ def craft_page(n):
     st = '<div class="stats">%s</div>' % ''.join('<div><span>%s</span><b>%s</b></div>' % (a, b) for a, b in stats)
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n</article>') % (
-        c[2] if rk else ('Инструмент' if CRAFT.get(n) == 'tool' else 'Сырьё' if CRAFT.get(n) == 'res' else 'Ресурс для крафта'), e(cap(n)), e(lead), st, '\n'.join(blocks))
+        c[2] if rk else ('Инструмент' if CRAFT.get(n) == 'tool' else 'Сырьё' if CRAFT.get(n) == 'res' else 'Ресурс для крафта'), ico(n, 'ico big') + e(cap(n)), e(lead), st, '\n'.join(blocks))
     path = '/items/%s/' % ITEM_SLUG[n]
     if rk:
         title = '%s — как сделать в Arena Online 2D: рецепт и состав' % cap(n)
@@ -527,9 +539,9 @@ def catalog():
             continue
         ns.sort(key=lambda n: (min(r[0][2] for r in items[n]), n.lower()))
         tr = ''.join("<tr><td data-l='Предмет'>%s</td><td class='n' data-l='Монстров'>%d</td><td class='n' data-l='Лучший шанс'>%s</td><td class='n' data-l='С уровня'>%d</td></tr>" % (
-            item_link(n, True), len(items[n]), pct(best(items[n])[1][2]) if best(items[n]) else '—', min(r[0][2] for r in items[n])) for n in ns)
+            item_link(n, True, icon=True), len(items[n]), pct(best(items[n])[1][2]) if best(items[n]) else '—', min(r[0][2] for r in items[n])) for n in ns)
         tr += ''.join("<tr><td data-l='Предмет'>%s</td><td class='n' data-l='Монстров'>—</td><td class='n' data-l='Лучший шанс'>%s</td><td class='n' data-l='С уровня'>—</td></tr>" % (
-            item_link(n, True), 'крафт' if CRAFT[n] == 'made' else 'ресурс') for n in cr)
+            item_link(n, True, icon=True), 'крафт' if CRAFT[n] == 'made' else 'ресурс') for n in cr)
         ns = ns + cr
         groups.append((c, len(ns), "<section id='%s'><h2>%s <small class='muted'>%d</small></h2><div class='scroll'><table class='stack'><thead><tr><th>Предмет</th><th class='n'>Монстров</th><th class='n'>Лучший шанс</th><th class='n'>С уровня</th></tr></thead><tbody>%s</tbody></table></div></section>" % (
             c[0], c[1], len(ns), tr)))
@@ -550,7 +562,11 @@ FOOT_OLD = '<a href="/mobs/">Монстры</a><a href="/locations/">Локац�
 FOOT_NEW = '<a href="/mobs/">Монстры</a><a href="/items/">Предметы</a><a href="/locations/">Локации</a><a href="/map/">Карта</a><a href="/tools/">'
 
 
+SLUG_NAME = {}
+
+
 def patch_all():
+    SLUG_NAME.update({v: k for k, v in ITEM_SLUG.items()})
     changed = 0
     for dp, dn, fn in os.walk(ROOT):
         if '/.git' in dp or '/_build' in dp:
@@ -568,6 +584,12 @@ def patch_all():
                     name = html.unescape(mt.group(1))
                     return "<tr><td><a href='/items/%s/'>%s</a></td>" % (ITEM_SLUG[name], mt.group(1)) if name in ITEM_SLUG else mt.group(0)
                 s = re.sub(r"<tr><td>([^<]+)</td>", td, s)
+            if rel.startswith('mobs/') and rel != 'mobs/index.html' and ICON_IDS:
+                def add_ico(mt):
+                    nm = SLUG_NAME.get(mt.group(1))
+                    ic = ico(nm, 'ico s') if nm else ''
+                    return mt.group(0) + ic if ic else mt.group(0)
+                s = re.sub(r"<td><a href='/items/([a-z0-9-]+)/'>(?!<img)", add_ico, s)
             if rel == 'redkaya-dobycha/index.html':
                 def rk(mt):
                     name = html.unescape(mt.group(2))

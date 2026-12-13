@@ -69,7 +69,7 @@ def ingr_html(r):
         return '<span class="muted">пока неизвестно</span>'
     out = []
     for name, cnt in r['ingredients']:
-        nm = "<a href='/items/%s/'>%s</a>" % (IT.ITEM_SLUG[name], e(name)) if name in IT.ITEM_SLUG else e(name)
+        nm = "<a href='/items/%s/'>%s%s</a>" % (IT.ITEM_SLUG[name], IT.ico(name, 'ico s'), e(name)) if name in IT.ITEM_SLUG else e(name)
         out.append('%s × %s' % (nm, e(cnt)))
     return ', '.join(out)
 
@@ -148,8 +148,8 @@ def recipes_page(data):
         for n in ns:
             r = rec[n]
             res, hit = result_of(n)
-            resh = ("<a href='/items/%s/'>%s</a>" % (IT.ITEM_SLUG[hit], e(IT.cap(res)))) if hit else e(IT.cap(res))
-            nlink = ("<a href='/items/%s/'>%s</a>" % (IT.ITEM_SLUG[n], e(IT.cap(n)))) if n in IT.ITEM_SLUG else e(IT.cap(n))
+            resh = ("<a href='/items/%s/'>%s%s</a>" % (IT.ITEM_SLUG[hit], IT.ico(hit, 'ico s'), e(IT.cap(res)))) if hit else e(IT.cap(res))
+            nlink = ("<a href='/items/%s/'>%s%s</a>" % (IT.ITEM_SLUG[n], IT.ico(n, 'ico s'), e(IT.cap(n)))) if n in IT.ITEM_SLUG else e(IT.cap(n))
             cnt = len(IT.items.get(n, []))
             text = ' '.join([n, res, r.get('skill') or ''] + [x[0] for x in r.get('ingredients') or []]).lower().replace('ё', 'е')
             attrs = 'data-name="%s" data-res="%s" data-skill="%s" data-lvl="%s" data-drops="%d" data-text="%s"' % (
