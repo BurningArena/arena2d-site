@@ -2,7 +2,11 @@
 (function () {
   'use strict';
   var DBP = null;
-  function db() { return DBP || (DBP = fetch('/assets/db.json?v=3').then(function (r) { return r.json(); })); }
+  var ICO = {};
+  function db() { return DBP || (DBP = Promise.all([fetch('/assets/db.json?v=3').then(function (r) { return r.json(); }), fetch('/assets/item_ids.json?v=1').then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (a) { ICO = a[1] || {}; return a[0]; })); }
+  var MOBF = [[/волк|волчон/i, 'wolf'], [/медвед/i, 'bear'], [/мыш|крыс/i, 'rat'], [/голем/i, 'golem'], [/гоблин/i, 'goblin'], [/призрак|привидение/i, 'ghost'], [/амазонк|защитниц/i, 'amazon'], [/варвар/i, 'barbarian'], [/эльф/i, 'elf']];
+  function mobIco(name) { for (var i = 0; i < MOBF.length; i++) if (MOBF[i][0].test(name)) return MOBF[i][1] ? '<img class="ico s" src="/img/mobs/ico/' + MOBF[i][1] + '.png" width="36" height="36" alt="" loading="lazy">' : ''; return ''; }
+  function itemIco(n, big) { var id = ICO[n]; return id ? '<img class="ico' + (big ? ' big' : ' s') + '" src="/img/icons/' + id + '.png" width="36" height="36" alt="" loading="lazy">' : ''; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   function norm(s) { return String(s).toLowerCase().replace(/ё/g, 'е').trim(); }
@@ -10,7 +14,7 @@
   function gain(m) { return m[5] / Math.max(1, m[4]); }
   function g2(x) { return x.toFixed(2).replace('.', ','); }
   function goal(n, p) { try { ym(115014270, 'reachGoal', n, p || {}); } catch (_) {} }
-  function mobLink(m) { return '<a href="/mobs/' + m[1] + '/">' + esc(m[0]) + '</a>' + (m[3] ? ' <span class="agr">агр.</span>' : ''); }
+  function mobLink(m) { return '<a href="/mobs/' + m[1] + '/">' + mobIco(m[0]) + esc(m[0]) + '</a>' + (m[3] ? ' <span class="agr">агр.</span>' : ''); }
   function locLinks(ll, k) { return ll.slice(0, k).map(function (l) { return '<a href="/locations/' + l[1] + '/">' + esc(l[0]) + '</a>'; }).join(', ') + (ll.length > k ? ' <span class="muted">и ещё ' + (ll.length - k) + '</span>' : ''); }
   function mapLoc(D, slug) { var l = D.l.filter(function (x) { return x[1] === slug; })[0]; return l ? '/map/#b=' + l.slice(3, 7).join(',') : '/map/'; }
   var TRL = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sch', 'ъ': '', 'ы': 'y', 'ь': '', 'э': 'e', 'ю': 'yu', 'я': 'ya' };
@@ -47,7 +51,7 @@
           D.r.forEach(function (r) { var s = score(r[0], q); if (s >= 0) out.push([s + .5, r[1], r[0], '/gde-dobyt/?q=' + encodeURIComponent(r[0]), 'мастерство ' + r[2]]); });
           TOOLS.forEach(function (t) { if (norm(t[2]).indexOf(q) >= 0 || norm(t[0]).indexOf(q) >= 0) out.push([4, 'Раздел', t[0], t[1], '']); });
           out.sort(function (a, b) { return a[0] - b[0] || a[2].localeCompare(b[2], 'ru'); });
-          res.innerHTML = out.length ? out.slice(0, 12).map(function (r) { return '<a href="' + r[3] + '"><i>' + esc(r[1]) + '</i><b>' + esc(r[2]) + '</b><span>' + esc(r[4]) + '</span></a>'; }).join('') + (out.length > 12 ? '<p class="muted">Ещё ' + (out.length - 12) + ' — уточни запрос</p>' : '')
+          res.innerHTML = out.length ? out.slice(0, 12).map(function (r) { return '<a href="' + r[3] + '"><i>' + esc(r[1]) + '</i><b>' + (r[1] === 'Монстр' ? mobIco(r[2]) : r[1] === 'Предмет' ? itemIco(r[2]) : '') + esc(r[2]) + '</b><span>' + esc(r[4]) + '</span></a>'; }).join('') + (out.length > 12 ? '<p class="muted">Ещё ' + (out.length - 12) + ' — уточни запрос</p>' : '')
             : '<p class="muted">Ничего не нашлось. Попробуй другое слово.</p>';
         });
       }
@@ -133,7 +137,7 @@
       });
       hits.slice(0, 6 - Math.min(4, res.length)).forEach(function (h) {
         var rows = idx[h[1]].slice().sort(function (a, b) { return (b[1][2] || 0) - (a[1][2] || 0) || a[0][2] - b[0][2]; });
-        html += '<section class="tres"><h2><a href="' + itemUrl(h[1]) + '">' + esc(h[1]) + '</a> <small>падает с ' + rows.length + ' ' + (rows.length % 10 === 1 && rows.length % 100 !== 11 ? 'монстра' : 'монстров') + '</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Монстр</th><th class="n">Ур.</th><th class="n">HP</th><th class="n">Шанс</th><th class="n">Кол-во</th><th>Где искать</th></tr></thead><tbody>'
+        html += '<section class="tres"><h2><a href="' + itemUrl(h[1]) + '">' + itemIco(h[1], true) + esc(h[1]) + '</a> <small>падает с ' + rows.length + ' ' + (rows.length % 10 === 1 && rows.length % 100 !== 11 ? 'монстра' : 'монстров') + '</small></h2><div class="scroll"><table class="stack"><thead><tr><th>Монстр</th><th class="n">Ур.</th><th class="n">HP</th><th class="n">Шанс</th><th class="n">Кол-во</th><th>Где искать</th></tr></thead><tbody>'
           + rows.map(function (x) { var m = x[0], it = x[1]; return '<tr><td data-l="Монстр">' + mobLink(m) + '</td><td class="n" data-l="Уровень">' + m[2] + '</td><td class="n" data-l="HP">' + num(m[4]) + '</td><td class="n" data-l="Шанс"><b>' + pct(it[2]) + '</b></td><td class="n" data-l="Кол-во">' + esc(it[1]) + '</td><td data-l="Где">' + (m[6].length ? locLinks(m[6], 2) : '<span class="muted">неизвестно</span>') + '</td></tr>'; }).join('')
           + '</tbody></table></div><p><a class="btn" href="/map/#loot=' + encodeURIComponent(h[1]) + '">Показать на карте</a></p></section>';
       });
@@ -222,7 +226,7 @@
         + row('Выгода', function (m) { return '<td' + bg(m) + '>' + g2(gain(m)) + '</td>'; })
         + row('Поведение', function (m) { return '<td>' + (m[3] ? '<span class="agr">Агрессивный</span>' : 'Мирный') + '</td>'; })
         + row('Где обитает', function (m) { return '<td>' + (m[6].length ? locLinks(m[6], 3) : '<span class="muted">неизвестно</span>') + '</td>'; })
-        + row('Добыча', function (m) { var l = m[7].filter(function (x) { return x[0] !== 'золотые монеты'; }).sort(function (a, b) { return (b[2] || 0) - (a[2] || 0); }); return '<td class="lt">' + (l.length ? l.slice(0, 6).map(function (x) { return '<a href="/gde-dobyt/?q=' + encodeURIComponent(x[0]) + '">' + esc(x[0]) + '</a> <span class="muted">' + pct(x[2]) + '</span>'; }).join('<br>') + (l.length > 6 ? '<br><a href="/mobs/' + m[1] + '/">ещё ' + (l.length - 6) + '…</a>' : '') : '<span class="muted">нет</span>') + '</td>'; })
+        + row('Добыча', function (m) { var l = m[7].filter(function (x) { return x[0] !== 'золотые монеты'; }).sort(function (a, b) { return (b[2] || 0) - (a[2] || 0); }); return '<td class="lt">' + (l.length ? l.slice(0, 6).map(function (x) { return '<a href="/gde-dobyt/?q=' + encodeURIComponent(x[0]) + '">' + itemIco(x[0]) + esc(x[0]) + '</a> <span class="muted">' + pct(x[2]) + '</span>'; }).join('<br>') + (l.length > 6 ? '<br><a href="/mobs/' + m[1] + '/">ещё ' + (l.length - 6) + '…</a>' : '') : '<span class="muted">нет</span>') + '</td>'; })
         + '</tbody></table></div><p class="muted small">Зелёным отмечено лучшее значение: меньше здоровья, больше опыта и выгоды.</p>';
     }
     go();

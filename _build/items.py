@@ -597,7 +597,7 @@ FOOT_NEW = '<a href="/mobs/">Монстры</a><a href="/items/">Предмет�
 SLUG_NAME = {}
 
 
-MOB_FAM = [(r'оборот', None), (r'волк|волчон', 'wolf'), (r'медвед', 'bear'), (r'мыш|крыс', 'rat'), (r'голем', 'golem')]
+MOB_FAM = [(r'волк|волчон', 'wolf'), (r'медвед', 'bear'), (r'мыш|крыс', 'rat'), (r'голем', 'golem'), (r'гоблин', 'goblin'), (r'призрак|привидение', 'ghost'), (r'амазонк|защитниц', 'amazon'), (r'варвар', 'barbarian'), (r'эльф', 'elf')]
 MOB_ICON = {}
 for _m in D['m']:
     for _re, _f in MOB_FAM:
@@ -614,6 +614,12 @@ def mob_icons(s, rel):
             return mt.group(0)
         return mt.group(0) + '<img class="ico s" src="/img/mobs/ico/%s.png" width="36" height="36" alt="" loading="lazy">' % f
     s = re.sub(r"<a href=(['\"])/mobs/([a-z0-9-]+)/\1>(?!<img)", a, s)
+
+    def it(mt):
+        nm = SLUG_NAME.get(mt.group(2))
+        ic = ico(nm, 'ico s') if nm else ''
+        return mt.group(0) + ic
+    s = re.sub(r"<a href=(['\"])/items/([a-z0-9-]+)/\1>(?!<img)", it, s)
     if rel.startswith('mobs/') and rel.count('/') == 2:
         f = MOB_ICON.get(rel.split('/')[1])
         if f:
@@ -646,12 +652,12 @@ def patch_all():
                     ic = ico(nm, 'ico s') if nm else ''
                     return mt.group(0) + ic if ic else mt.group(0)
                 s = re.sub(r"<td><a href='/items/([a-z0-9-]+)/'>(?!<img)", add_ico, s)
-            s = mob_icons(s, rel)
             if rel == 'redkaya-dobycha/index.html':
                 def rk(mt):
                     name = html.unescape(mt.group(2))
                     return "<a href='/items/%s/'>%s</a>" % (ITEM_SLUG[name], mt.group(2)) if name in ITEM_SLUG else mt.group(0)
                 s = re.sub(r"<a href='/gde-dobyt/\?q=([^']*)'>([^<]+)</a>", rk, s)
+            s = mob_icons(s, rel)
             if s != o:
                 open(p, 'w', encoding='utf-8').write(s)
                 changed += 1

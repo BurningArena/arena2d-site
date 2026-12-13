@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ru"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.ico{width:22px;height:22px;vertical-align:middle;margin:-3px 6px -1px 0;border-radius:5px;display:inline-block}</style></head><body>
 <title>Карта ресурсов и монстров Arena2D</title>
 <meta name="description" content="Интерактивная карта мира Arena Online 2D: все деревья, рудники, места появления монстров и границы локаций. Координаты как на мини-карте в игре.">
 <link rel="canonical" href="https://arena2d-fans.ru/map/">
@@ -392,7 +392,7 @@ function hpT(m){ return m[6] ? String(m[3]) : m[3]+" (база 2006)"; }
       var c=document.createElement("input"); c.type="checkbox"; c.checked=true; c.onchange=function(){ layers.mob[id]=c.checked; draw(); };
       var sw=document.createElement("span"); sw.className="sw2"; sw.style.background=mobCol(id); sw.style.transform="rotate(45deg) scale(.8)";
       var w=document.createElement("span"); w.style.cssText="display:flex;flex-direction:column;line-height:1.25";
-      var n=document.createElement("span"); n.textContent=m[0]; n.className="mname"; n.title="Показать лут"; n.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); openMob(id,true); });
+      var n=document.createElement("span"); n.innerHTML=mico(m[0])+esc(m[0]); n.className="mname"; n.title="Показать лут"; n.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation(); openMob(id,true); });
       var b=document.createElement("span"); b.textContent="Уровень "+m[1]+" · "+(m[2]?"агрессивный":"неагрессивный")+" · HP "+hpT(m); b.style.cssText="font-size:11px;color:var(--muted)";
       w.append(n,b);
       var ct=document.createElement("span"); ct.className="cnt"; ct.textContent=tot;
@@ -400,6 +400,10 @@ function hpT(m){ return m[6] ? String(m[3]) : m[3]+" (база 2006)"; }
     if(!MT.length){ var e=document.createElement("div"); e.style.cssText="font-size:12px;color:var(--muted)"; e.textContent="Пока нет данных"; box.append(e); }
   })();
   var selMob=null, lootQ="", lootHit=null;  // lootHit: {mobId:[drops matched]}
+  function mico(n){ var MF=[[/волк|волчон/i,'wolf'],[/медвед/i,'bear'],[/мыш|крыс/i,'rat'],[/голем/i,'golem'],[/гоблин/i,'goblin'],[/призрак|привидение/i,'ghost'],[/амазонк|защитниц/i,'amazon'],[/варвар/i,'barbarian'],[/эльф/i,'elf']];
+    for(var i=0;i<MF.length;i++) if(MF[i][0].test(n)) return MF[i][1]?'<img class="ico" src="/img/mobs/ico/'+MF[i][1]+'.png" width="36" height="36" alt="">':''; return ''; }
+  var IIC={}; function iico(n){ var i=IIC[n]; return i?'<img class="ico" src="/img/icons/'+i+'.png" width="36" height="36" alt="" loading="lazy">':''; }
+  fetch('/assets/item_ids.json?v=1').then(function(r){return r.json();}).then(function(j){ IIC=j; if(selMob!=null) openMob(selMob,false); }).catch(function(){});
   function fmtP(p){ return p==null?"квест":(p>=1?(+p.toFixed(1))+"%":(+p.toFixed(2))+"%"); }
   function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
   var card=document.getElementById("mcard");
@@ -411,12 +415,12 @@ function hpT(m){ return m[6] ? String(m[3]) : m[3]+" (база 2006)"; }
     view.x=padL+aw/2-(x0+x1)/2*view.scale; view.y=pad+ah/2-(y0+y1)/2*YR*view.scale; marker=null; draw(); }
   function openMob(id,fly){ selMob=id; var m=MOB.t[id], d=(MOB.d&&MOB.d[id])||[], sp=MOB.s.filter(function(s){return s[0]===id;}), tot=0; sp.forEach(function(s){tot+=s[3];});
     d=d.slice().sort(function(a,b){ return (b[2]==null?-1:b[2])-(a[2]==null?-1:a[2]); });
-    var q=lootQ.toLowerCase(), h='<button class="x" aria-label="Закрыть">×</button><h3>'+esc(m[0])+'</h3>'+
+    var q=lootQ.toLowerCase(), h='<button class="x" aria-label="Закрыть">×</button><h3>'+mico(m[0])+esc(m[0])+'</h3>'+
       '<div class="meta">Уровень '+m[1]+' · '+(m[2]?'агрессивный':'неагрессивный')+' · HP '+hpT(m)+' · опыт '+m[4]+' · на карте '+tot+'</div>'+
       '<div class="sec">Лут</div>';
     if(!d.length) h+='<div class="meta">Полезного лута нет</div>';
     else { h+='<table>'; d.forEach(function(x){ var hl=q&&x[0].toLowerCase().indexOf(q)>=0;
-        h+='<tr'+(hl?' class="hl"':'')+'><td>'+esc(x[0])+(x[1]!=="1"?' <span style="color:var(--muted)">×'+esc(x[1])+'</span>':'')+'</td><td class="n'+(x[2]==null?' q':'')+'">'+fmtP(x[2])+'</td></tr>'; }); h+='</table>'; }
+        h+='<tr'+(hl?' class="hl"':'')+'><td>'+iico(x[0])+esc(x[0])+(x[1]!=="1"?' <span style="color:var(--muted)">×'+esc(x[1])+'</span>':'')+'</td><td class="n'+(x[2]==null?' q':'')+'">'+fmtP(x[2])+'</td></tr>'; }); h+='</table>'; }
     h+='<div class="sec">Где живёт</div><div class="spl">'+sp.map(function(s,i){ return '<a data-i="'+i+'">'+s[1]+', '+s[2]+'</a> ×'+s[3]; }).join(' · ')+'</div>';
     card.innerHTML=h; card.classList.add("on"); card.scrollTop=0; placeCard(); dragCard();
     card.querySelector(".x").onclick=closeMob;
@@ -454,7 +458,7 @@ function hpT(m){ return m[6] ? String(m[3]) : m[3]+" (база 2006)"; }
         var names=Object.keys(byItem).sort(function(a,b){return a.localeCompare(b,"ru");});
         if(!names.length){ res.innerHTML='<div style="color:var(--muted)">Ни с кого не падает</div>'; }
         names.slice(0,12).forEach(function(n){ var arr=byItem[n].sort(function(a,b){ return (b[1][2]==null?-1:b[1][2])-(a[1][2]==null?-1:a[1][2]); });
-          var div=document.createElement("div"); div.innerHTML='<div class="it">'+esc(n)+'</div>'+arr.map(function(a){ var m=MOB.t[a[0]]; return '<a data-id="'+a[0]+'">'+esc(m[0])+'</a> ('+m[1]+' ур.) — '+fmtP(a[1][2]); }).join('<br>');
+          var div=document.createElement("div"); div.innerHTML='<div class="it">'+iico(n)+esc(n)+'</div>'+arr.map(function(a){ var m=MOB.t[a[0]]; return '<a data-id="'+a[0]+'">'+mico(m[0])+esc(m[0])+'</a> ('+m[1]+' ур.) — '+fmtP(a[1][2]); }).join('<br>');
           res.append(div); });
         if(names.length>12){ var more=document.createElement("div"); more.style.color="var(--muted)"; more.textContent="…и ещё "+(names.length-12)+" предметов, уточните запрос"; res.append(more); }
         res.querySelectorAll("a[data-id]").forEach(function(a){ a.onclick=function(){ openMob(+a.dataset.id,true); }; });
