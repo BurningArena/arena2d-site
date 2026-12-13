@@ -140,7 +140,7 @@ RES = {_n(k): v for k, v in json.load(open(_RS, encoding='utf-8')).items() if no
 for _k in RES:
     if _k not in LOW and not any(_n(c) == _k for c in CRAFT):
         _orig = next((k for k in json.load(open(_RS, encoding='utf-8')) if _n(k) == _k), _k)
-        CRAFT[_orig] = 'res'
+        CRAFT[_orig] = 'tool' if re.search(r'топор|кирка', _orig) else 'res'
 GOES_INTO, TOOL_FOR = {}, {}
 for _k, _v in json.load(open(_RS, encoding='utf-8')).items() if os.path.exists(_RS) else []:
     if _k.startswith('_'):
@@ -324,7 +324,7 @@ def item_page(n):
 
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n%s\n</article>') % (
-        c[2], ico(n, 'ico big') + e(cap(n)), e(lead), stats, comp + craft + table + res_blocks(n)[0] + chain_blocks(n) + used + res_blocks(n)[1] + trade, extra, chips)
+        c[2], ico(n, 'ico big') + e(cap(n)), e(lead), stats, comp + craft + table + use_block(n) + res_blocks(n)[0] + chain_blocks(n) + used + res_blocks(n)[1] + trade, extra, chips)
     path = '/items/%s/' % ITEM_SLUG[n]
     return path, page(path, title, desc, [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body,
                       SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)
@@ -407,6 +407,28 @@ def names_html(ns, q=False):
     return ', '.join(out)
 
 
+def use_block(n):
+    u = (RES.get(_n(n)) or {}).get('use')
+    if not u:
+        return ''
+    bits = []
+    if u.get('input'):
+        bits.append('Тратит: %s.' % ', '.join('%s × %s' % (names_html([a]), e(q)) for a, q in u['input']))
+    if u.get('output'):
+        bits.append('Даёт: %s × %s.' % (names_html([u['output'][0]]), e(u['output'][1])))
+    req = []
+    if u.get('skill'):
+        req.append('умение %s' % skill_link(u['skill']))
+    if u.get('level') not in (None, ''):
+        req.append('с нуля' if u['level'] == 0 else 'не ниже %s' % e(u['level']))
+    out = '<section><h2>Как пользоваться</h2><p>%s</p>' % ' '.join(bits)
+    if req:
+        out += '<p class="muted">Нужно: %s. Инструмент должен лежать в котомке; используется двойным щелчком.</p>' % ' '.join(req)
+    if u.get('note'):
+        out += '<p>%s</p>' % e(u['note'])
+    return out + '</section>'
+
+
 def chain_blocks(n):
     k = _n(n)
     r = RES.get(k) or {}
@@ -459,11 +481,18 @@ def craft_page(n):
         tin = sorted(TOOL_IN.get(key, []), key=lambda k: (RECIPES[k].get('level') or 0, k.lower()))
         uses = [(k, 1) for k in tin]
         skills = sorted({RECIPES[k].get('skill') for k in tin if RECIPES[k].get('skill')})
-        lead = '%s — инструмент для крафта: должен лежать в котомке, когда используете рецепт. Нужен в %d %s.' % (
-            cap(n), len(tin), plural(len(tin), 'рецепте', 'рецептах', 'рецептах'))
+        if tin:
+            lead = '%s — инструмент для крафта: должен лежать в котомке, когда используете рецепт. Нужен в %d %s.' % (
+                cap(n), len(tin), plural(len(tin), 'рецепте', 'рецептах', 'рецептах'))
+        else:
+            lead = re.split(r'(?<=\.)\s', (RES.get(key) or {}).get('how') or cap(n))[0]
         rr = RES.get(key) or {}
         buys = sorted({z[3] for z in rr.get('shops', []) if z[3]})
-        stats = [('Нужен в рецептах', str(len(tin))), ('Ремесло', e(', '.join(skills) or '—')), ('Купить', e(' / '.join(buys)) if buys else '—')]
+        if tin:
+            stats = [('Нужен в рецептах', str(len(tin))), ('Ремесло', e(', '.join(skills) or '—')), ('Купить', e(' / '.join(buys)) if buys else '—')]
+        else:
+            tf = TOOL_FOR.get(key, [])
+            stats = [('Инструмент для', '%d %s' % (len(tf), plural(len(tf), 'ресурса', 'ресурсов', 'ресурсов')) if tf else '—'), ('Умение', skill_link(rr.get('skill')) if rr.get('skill') else '—')]
     elif CRAFT.get(n) == 'res':
         rr = RES.get(key) or {}
         first = re.split(r'(?<=\.)\s', rr.get('how') or '')[0]
@@ -488,6 +517,9 @@ def craft_page(n):
         if sells:
             stats.append(('Продать за', e(' / '.join(sells))))
     how_b, shop_b = res_blocks(n)
+    ub = use_block(n)
+    if ub:
+        blocks.append(ub)
     if how_b:
         blocks.append(how_b)
     ch = chain_blocks(n)
