@@ -280,7 +280,7 @@ def item_page(n):
             li.append('<li>%s — × %s <span class="muted">(%s%s)</span></li>' % (lk, e(q), e(r2.get('skill') or ''), (' %s' % e(r2['level'])) if r2.get('level') not in (None, '') else ''))
         used = '<section><h2>Нужен для крафта <small class="muted">%d</small></h2><ul class="uses">%s</ul></section>' % (len(uses), ''.join(li))
     q = quote(n)
-    trade = ('<section class="trade"><h2>Купить или продать</h2><p>Объявления игроков — в разделе «Торговля» на форуме.</p><p>'
+    trade = ('<section class="trade"><h2>Объявления игроков</h2><p>Купить у игроков или продать им — в разделе «Торговля» на форуме.</p><p>'
              '<a class="btn" href="%s/search.php?keywords=%s&amp;fid%%5B%%5D=%d&amp;sc=1&amp;sr=topics&amp;sf=titleonly">Найти объявления</a> '
              '<a class="btn" href="%s/viewforum.php?f=%d">Куплю</a> <a class="btn" href="%s/viewforum.php?f=%d">Продам</a></p></section>') % (
         FORUM, q, TRADE_CAT, FORUM, BUY_F, FORUM, SELL_F)
@@ -427,7 +427,7 @@ def craft_page(n):
             'Используется в рецептах' if CRAFT.get(n) == 'tool' else 'Нужен для крафта', len(uses), ''.join(li)))
     if shop_b:
         blocks.append(shop_b)
-    blocks.append(('<section class="trade"><h2>Купить или продать</h2><p>Объявления игроков — в разделе «Торговля» на форуме.</p><p>'
+    blocks.append(('<section class="trade"><h2>Объявления игроков</h2><p>Купить у игроков или продать им — в разделе «Торговля» на форуме.</p><p>'
                    '<a class="btn" href="%s/search.php?keywords=%s&amp;fid%%5B%%5D=%d&amp;sc=1&amp;sr=topics&amp;sf=titleonly">Найти объявления</a> '
                    '<a class="btn" href="%s/viewforum.php?f=%d">Куплю</a> <a class="btn" href="%s/viewforum.php?f=%d">Продам</a></p></section>') % (
         FORUM, quote(n), TRADE_CAT, FORUM, BUY_F, FORUM, SELL_F))
