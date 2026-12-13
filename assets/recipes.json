@@ -1,0 +1,400 @@
+{
+  "_как_заполнять": "Как заполнять: найдите рецепт и впишите skill — ремесло (например «Кузнец»), level — нужное мастерство (число), ingredients — список [«название», количество], например [[\"медная руда\", 3], [\"уголь\", 1]]. note — короткое примечание. Пустые поля на сайте показываются как «пока неизвестно». forum — адрес темы на форуме, куда игроки присылают рецепты.",
+  "_forum": "",
+  "Рецепт: армированные штаны": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: боевые штаны": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: большой деревянный щит": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: бронзовый шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: броня воина": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: броня стража": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: громовержец": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: деревянный малый щит": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: длинная накидка": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: жакет серого льна": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: железные штаны": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: железный шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: зубастый меч": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: кожаные ботинки": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: кожаные сапоги": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: кожаный шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: короткая накидка": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: куртка странника": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: лесной доспех": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: лесные боты": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: малый бронзовый шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: малый железный шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: малый медный шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: медный шлем": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч безнадёжности": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч воина": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч Дромара": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч Заката": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч Солнца": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч стража": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: меч Тьмы": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: накидка кровожадности": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Небесный плащ": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: панцирь варвара": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: пластинчатая броня": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: плащ Заката": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: плащ Земли": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: плащ стража": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки бронзового оружия": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки бронзовой брони": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки железного оружия": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки железной брони": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки медного оружия": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки медной брони": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки стального оружия": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки стальной брони": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки титанового оружия": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Починки титановой брони": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: сапоги воина": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: сапоги искателя": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: сапоги стража": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: Солнечный плащ": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: стандартный меч": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: тяжелая куртка эльфов": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: тяжелые сапоги": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: широкий меч": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: шлем стража": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: штаны воина": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: штаны жестокости": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: штаны наемника": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: штаны стража": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "рецепт: штаны странника": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: щит варвара": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: щит рыцаря": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: элитный меч": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  },
+  "Рецепт: эльфийские сапоги": {
+    "skill": "",
+    "level": null,
+    "ingredients": [],
+    "note": ""
+  }
+}

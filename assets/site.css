@@ -16,7 +16,7 @@ a{color:var(--ice)}
 .fan{font:700 11px Manrope,sans-serif;padding:3px 8px;border-radius:999px;border:1px solid rgba(214,238,245,.3);color:#c9dcd7;vertical-align:middle;margin-left:4px}
 .nav{display:flex;gap:2px;margin-left:auto;flex-wrap:nowrap}
 @media(min-width:801px) and (max-width:1080px){.nav a[href="/items/"]{display:none}}@media(min-width:801px) and (max-width:980px){.nav a{padding:10px 10px}.nav a[href="/locations/"]{display:none}}
-@media(min-width:801px) and (max-width:900px){.nav a[href="/#news"]{display:none}}.nav a{flex:none;white-space:nowrap;padding:10px 12px;border-radius:999px;text-decoration:none;color:#c9dcd7;font-weight:600;font-size:15px}.nav a:hover{background:var(--glass);color:#fff}
+@media(min-width:801px) and (max-width:900px){.nav a[href="/news/"]{display:none}}.nav a{flex:none;white-space:nowrap;padding:10px 12px;border-radius:999px;text-decoration:none;color:#c9dcd7;font-weight:600;font-size:15px}.nav a:hover{background:var(--glass);color:#fff}
 .top .btn{min-height:42px;padding:0 18px}
 @media(max-width:800px){.bar{flex-wrap:wrap;gap:10px}.nav{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.nav a{white-space:nowrap;padding:8px 12px;flex:none}.sbtn{margin-left:auto}}
 .crumbs{margin:26px 0 18px;font-size:14px;color:var(--muted)}.crumbs a{color:var(--muted)}.crumbs span{margin:0 4px}
@@ -87,3 +87,18 @@ tr:last-child td{border-bottom:0}
 .rep{margin:10px 0 40px}.lnk{background:none;border:0;padding:0;color:var(--muted);font:600 15px Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lnk:hover{color:var(--ink)}
 .rbox{padding:24px;display:flex;flex-direction:column;gap:14px}.rbox h2{margin:0}.rbox p{margin:0}.rbox textarea{border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,sans-serif;padding:12px 14px;width:100%;resize:vertical}.rbtn{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:800px){.craft{grid-template-columns:1fr}}
+
+/* новости */
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;align-items:start}
+.post{border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.post time{font-size:14px;color:var(--muted)}
+.post h3{font-size:19px;font-weight:600;margin:0}
+.post h3 a{color:inherit;text-decoration:none}.post h3 a:hover{color:var(--red2)}
+.post p{margin:0;color:var(--muted)}
+.post .k{align-self:flex-start;font-size:13px;font-weight:800;color:var(--red2)}
+.newsp{margin-bottom:44px}.newsp .nlist{display:flex;flex-direction:column;gap:6px;padding-left:22px;max-width:46em}
+.newsp .nlist li::marker{color:var(--red2)}
+@media(max-width:900px){.news{grid-template-columns:1fr}}
+/* кнопка установки приложения */
+.appbtn{margin-top:10px}
+.ask{border-radius:24px;padding:24px;background:var(--bg2);border:1px solid var(--line);margin:8px 0 28px}.ask h2{margin-top:0}.ask p{max-width:52em}

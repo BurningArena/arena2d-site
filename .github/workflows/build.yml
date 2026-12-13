@@ -1,0 +1,58 @@
+# Пересборка страниц после правки данных прямо на GitHub:
+# news.json → страницы новостей и RSS; assets/recipes.json → рецепты; assets/db.json → предметы и превью.
+name: Сборка страниц
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - news.json
+      - assets/recipes.json
+      - assets/db.json
+      - _build/**
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: build-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Библиотеки
+        run: |
+          sudo apt-get install -y libcairo2 >/dev/null
+          pip install pillow cairocffi
+      - name: Сборка
+        run: |
+          python3 _build/pages.py
+          python3 _build/og.py
+          python3 _build/items.py
+          python3 _build/news.py
+      - name: Сохранить изменения
+        id: commit
+        run: |
+          git config user.name "arena2d-bot"
+          git config user.email "arena2d-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Автосборка страниц"
+            git push
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Обновить сайт
+        if: steps.commit.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

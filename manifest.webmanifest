@@ -1,0 +1,22 @@
+{
+  "name": "Arena 2D — справочник игрока",
+  "short_name": "Арена 2D",
+  "description": "Бестиарий, предметы, карта мира и инструменты для игроков Arena Online 2D. Работает и без интернета.",
+  "lang": "ru",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1a17",
+  "theme_color": "#0d1a17",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Где добыть", "url": "/gde-dobyt/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Кого бить на моём уровне", "url": "/kogo-bit/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Карта мира", "url": "/map/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Бестиарий", "url": "/mobs/", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

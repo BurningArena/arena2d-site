@@ -80,6 +80,8 @@ for m in D['m']:
     for it in m[7]:
         items.setdefault(it[0], []).append((m, it))
 ITEM_SLUG = {n: slug(n) for n in items}
+_RP = os.path.join(ROOT, 'assets/recipes.json')
+RECIPES = json.load(open(_RP, encoding='utf-8')) if os.path.exists(_RP) else {}
 assert len(set(ITEM_SLUG.values())) == len(ITEM_SLUG), 'совпали адреса предметов'
 LOW = {n.lower().replace('ё', 'е'): n for n in items}
 
@@ -120,7 +122,7 @@ def page(path, title, desc, crumbs, body, og_image=None):
             '<meta property="og:type" content="website"><meta property="og:site_name" content="Arena Online 2D — фан-сайт игроков">\n'
             '<meta property="og:title" content="%s"><meta property="og:description" content="%s">\n'
             '<meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta name="twitter:card" content="summary_large_image">\n'
-            '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
+            '<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0d1a17">\n'
             '<link href="/assets/fonts.css" rel="stylesheet">\n<link rel="stylesheet" href="/assets/site.css">\n'
             '<script type="application/ld+json">%s</script>\n') % (e(title), e(desc), url, e(title), e(desc), url, img, json.dumps(ld, ensure_ascii=False))
     cr = ' <span>›</span> '.join(('<a href="%s">%s</a>' % (u, e(n))) if i < len(crumbs) - 1 else '<span aria-current="page">%s</span>' % e(n)
@@ -177,7 +179,15 @@ def item_page(n):
 
     extra = ''
     key = n.lower().replace('ё', 'е')
+    comp = ''
     if c[0] == 'recipe':
+        r = RECIPES.get(n) or {}
+        if r.get('ingredients'):
+            ing = ', '.join(('%s × %s' % (item_link(a), e(b))) if a in ITEM_SLUG else ('%s × %s' % (e(a), e(b))) for a, b in r['ingredients'])
+            sk = (e(r.get('skill') or '') + (' · мастерство %s' % e(r['level']) if r.get('level') not in (None, '') else '')).strip(' ·')
+            comp = '<section><h2>Состав</h2><p>%s</p>%s%s</section>' % (ing, ('<p class="muted">Ремесло: %s</p>' % sk) if sk else '', ('<p class="muted">%s</p>' % e(r['note'])) if r.get('note') else '')
+        else:
+            comp = '<section><h2>Состав</h2><p class="muted">Пока неизвестен. Знаете, из чего делается? <a href="/recepty/">Помогите заполнить</a>.</p></section>'
         target = LOW.get(re.sub(r'^рецепт:\s*', '', key))
         if target:
             extra += "<p>Сам предмет тоже выпадает с монстров: %s.</p>" % item_link(target)
@@ -197,7 +207,7 @@ def item_page(n):
 
     body = ('<article class="mob">\n<header class="phead"><span class="eyebrow">%s</span><h1>%s</h1>\n<p class="lead">%s</p></header>\n%s\n%s\n%s\n'
             '<p class="rep"><button type="button" class="lnk" data-report>Нашли ошибку или знаете больше? Сообщите нам</button></p>\n%s\n</article>') % (
-        c[2], e(cap(n)), e(lead), stats, table, extra, chips)
+        c[2], e(cap(n)), e(lead), stats, comp + table, extra, chips)
     path = '/items/%s/' % ITEM_SLUG[n]
     return path, page(path, title, desc, [('Главная', '/'), ('Предметы', '/items/'), (cap(n), path)], body,
                       SITE + '/img/og/items/%s.jpg' % ITEM_SLUG[n] if os.path.exists(os.path.join(ROOT, 'img/og/items/%s.jpg' % ITEM_SLUG[n])) else None)

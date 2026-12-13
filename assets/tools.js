@@ -88,6 +88,25 @@
   function closeReport() { if (rv) { rv.hidden = true; document.documentElement.style.overflow = ''; } }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-report]')) { e.preventDefault(); openReport(); } });
 
+
+  /* ---------- приложение (PWA): работа без сети и установка на телефон ---------- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+  }
+  var deferredInstall = null;
+  function installBtn() {
+    var f = document.querySelector('footer .fw, footer'); if (!f || f.querySelector('.appbtn')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn appbtn'; b.textContent = 'Установить приложение';
+    b.addEventListener('click', function () {
+      if (!deferredInstall) return;
+      deferredInstall.prompt(); goal('pwa_install_click');
+      deferredInstall.userChoice.then(function (c) { if (c && c.outcome === 'accepted') { goal('pwa_installed'); b.remove(); } deferredInstall = null; });
+    });
+    f.appendChild(b);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installBtn); else installBtn(); });
+  if (/[?&]source=pwa/.test(location.search)) goal('pwa_open');
+
   /* ---------- инструменты ---------- */
   var box = document.querySelector('[data-tool]');
   if (!box) return;
