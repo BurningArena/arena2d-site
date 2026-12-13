@@ -156,7 +156,7 @@ def recipes_page(data):
                 e(re.sub(r'^рецепт:\s*', '', n, flags=re.I).lower()), e(res.lower()), e(r.get('skill') or ''),
                 r.get('level') if r.get('level') is not None else 99, cnt, e(text))
             rows.append("<tr %s><td data-l='Рецепт'>%s</td><td data-l='Получается'>%s</td><td data-l='Ремесло'>%s</td><td data-l='Состав'>%s</td><td class='n' data-l='Падает с'>%s</td></tr>" % (
-                attrs, nlink, resh, skill_html(r), ingr_html(r) + (extra_html(r) if known(r) else ''),
+                attrs, nlink, resh + ("<br><a class='calc-l' href='/kalkulyator/?i=%s'>посчитать сырьё</a>" % __import__('urllib.parse').parse.quote(n) if known(r) else ''), skill_html(r), ingr_html(r) + (extra_html(r) if known(r) else ''),
                 ('%d %s' % (cnt, IT.plural(cnt, 'монстра', 'монстров', 'монстров'))) if cnt else '—'))
         secs.append("<section class='rsec' id='%s'><h2>%s <small class='muted'>%d</small></h2><div class='scroll'><table class='stack'><thead><tr>"
                     "<th data-k='name'>Рецепт</th><th data-k='res'>Получается</th><th data-k='lvl'>Ремесло</th><th>Состав</th><th class='n' data-k='drops'>Падает с</th>"
@@ -252,6 +252,7 @@ def offline_page():
             "<a class='lcard' href='/items/'><b>Предметы</b><span>С кого падает и с каким шансом.</span></a>"
             "<a class='lcard' href='/locations/'><b>Локации</b><span>Монстры, деревья и рудники.</span></a>"
             "<a class='lcard' href='/gde-dobyt/'><b>Где добыть?</b><span>Поиск по добыче и ресурсам.</span></a>"
+            "<a class='lcard' href='/kalkulyator/'><b>Калькулятор крафта</b><span>Сколько сырья нужно на вещь.</span></a>"
             "<a class='lcard' href='/kogo-bit/'><b>Кого бить</b><span>Монстры для прокачки на твоём уровне.</span></a>"
             "<a class='lcard' href='/map/'><b>Карта мира</b><span>Деревья, рудники и монстры на карте.</span></a>"
             '</div>')
@@ -260,11 +261,88 @@ def offline_page():
     return s.replace('<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"', 1)
 
 
+# ---------- калькулятор крафта ----------
+def calc_data(data):
+    def link(n):
+        k = n.lower().replace('ё', 'е')
+        nm = IT.LOW.get(k) or (n if n in IT.ITEM_SLUG else None)
+        return '/items/%s/' % IT.ITEM_SLUG[nm] if nm and nm in IT.ITEM_SLUG else ''
+
+    def icon(n):
+        return IT.ICON_BY_N.get(n.lower().replace('ё', 'е')) or 0
+
+    R = []
+    for k, r in data.items():
+        if k.startswith('_') or not known(r):
+            continue
+        t, hit = result_of(k)
+        name = hit or t
+        R.append({'n': name[0].upper() + name[1:] if group(k) == 'repair' else name, 'k': k, 'g': group(k),
+                  'u': link(name) if group(k) != 'repair' else '', 'ru': link(k), 'sk': r.get('skill') or '', 'lv': r.get('level'),
+                  'in': r['ingredients'], 'to': r.get('tools') or [], 'st': r.get('station') or '', 'no': r.get('note') or ''})
+    R.sort(key=lambda x: (['weapon', 'armor', 'repair'].index(x['g']), x['n'].lower()))
+    P = {}
+    for tool, v in IT.RES.items():
+        u = v.get('use') if isinstance(v, dict) else None
+        if not u:
+            continue
+        P.setdefault(u['output'][0], []).append({'t': tool, 'in': u['input'], 'q': u['output'][1], 'sk': u['skill'], 'lv': u.get('level'),
+                                                 'imp': tool.startswith('улучш'), 'tu': link(tool)})
+    for v in P.values():
+        v.sort(key=lambda x: x['imp'])
+    best = {}
+    for m in IT.D['m']:
+        for d in m[7]:
+            if d[2] is None:
+                continue
+            best.setdefault(d[0], []).append([m[0], m[1], m[2], d[2]])
+    names = set()
+    for r in R:
+        names.update(n for n, q in r['in'])
+        names.update(r['to'])
+        names.add(r['n'])
+    for o, v in P.items():
+        names.add(o)
+        for x in v:
+            names.add(x['t'])
+            names.update(n for n, q in x['in'])
+    S = {}
+    for n in sorted(names):
+        v = IT.RES.get(n) if isinstance(IT.RES.get(n), dict) else {}
+        info = {'u': link(n), 'i': icon(n)}
+        if v.get('places'):
+            info['pl'] = v['places']
+            info['pt'] = v.get('tools') or []
+            info['ps'] = v.get('skill') or ''
+        buy = [x for x in (v.get('shops') or []) if x[3]]
+        if buy:
+            info['b'] = [buy[0][0], buy[0][3]]
+        if n in best:
+            info['m'] = sorted(best[n], key=lambda x: -x[3])[:3]
+        S[n] = info
+    return {'R': R, 'P': P, 'S': S}
+
+
+def calc_page(data):
+    D = calc_data(data)
+    js = json.dumps(D, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    body = ('<header class="phead"><span class="eyebrow">Инструмент</span><h1>Калькулятор крафта</h1>'
+            '<p class="lead">Выбери вещь и количество — покажем весь путь: какое сырьё добыть или купить, сколько переплавить, распилить и выделать, '
+            'какие нужны инструменты и умения, и что получится в конце.</p></header>'
+            '<div id="calc" class="calc"><noscript><p>Для калькулятора нужен JavaScript.</p></noscript></div>'
+            '<script id="calc-data" type="application/json">%s</script>'
+            '<script src="/assets/calc.js?v=1" defer></script>') % js
+    return IT.page('/kalkulyator/', 'Калькулятор крафта Arena Online 2D — сколько руды, досок и кожи нужно',
+                   'Калькулятор крафта Arena Online 2D: путь от руды, брёвен и шкур через слитки, доски и кожу до готовой вещи. Количество сырья, инструменты, умения и цены.',
+                   [('Главная', '/'), ('Инструменты', '/tools/'), ('Калькулятор крафта', '/kalkulyator/')], body)
+
+
 if __name__ == '__main__':
     data = recipes_data()
     IT.write('/recepty/', recipes_page(data))
     IT.write('/offline/', offline_page())
     IT.write('/umeniya/', skills_page())
-    IT.sitemap(['/recepty/', '/umeniya/'])
+    IT.write('/kalkulyator/', calc_page(data))
+    IT.sitemap(['/recepty/', '/umeniya/', '/kalkulyator/'])
     rec = [k for k in data if not k.startswith('_')]
     print('рецептов:', len(rec), '; с составом:', sum(1 for k in rec if known(data[k])))

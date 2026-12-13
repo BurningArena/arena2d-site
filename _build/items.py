@@ -167,6 +167,11 @@ def best(rows):
     return max(r, key=lambda x: (x[1][2], -x[0][2])) if r else None
 
 
+def calc_btn(rk):
+    import urllib.parse
+    return "<p><a class='btn' href='/kalkulyator/?i=%s'>Посчитать сырьё в калькуляторе</a></p>" % urllib.parse.quote(rk)
+
+
 def item_link(n, c=False, icon=False):
     return "<a href='/items/%s/'>%s%s</a>" % (ITEM_SLUG[n], ico(n, 'ico s') if icon else '', e(cap(n) if c else n))
 
@@ -291,8 +296,8 @@ def item_page(n):
             how.append('у объекта ' + e(r['station']))
         rname = cap(re.sub(r'^рецепт:\s*', '', rk, flags=re.I))
         rlink = ("<a href='/items/%s/'>рецепт «%s»</a>" % (ITEM_SLUG[rk], e(rname))) if rk in ITEM_SLUG else '<a href="/recepty/?q=%s">рецепт «%s»</a>' % (e(rname), e(rname))
-        craft = ('<section><h2>Как сделать самому</h2><p>Нужен %s. Из чего: %s.</p>%s</section>') % (
-            rlink, ing, ('<p class="muted">%s.</p>' % cap('; '.join(how))) if how else '')
+        craft = ('<section><h2>Как сделать самому</h2><p>Нужен %s. Из чего: %s.</p>%s%s</section>') % (
+            rlink, ing, ('<p class="muted">%s.</p>' % cap('; '.join(how))) if how else '', calc_btn(rk))
         extra = extra.replace("<p>Есть и рецепт, чтобы сделать его самому: %s.</p>" % item_link(LOW.get('рецепт: ' + key) or rk), '') if LOW.get('рецепт: ' + key) else extra
     used = ''
     uses = sorted(USED_IN.get(key, []), key=lambda x: (RECIPES[x[0]].get('level') or 0, x[0].lower()))
@@ -474,7 +479,7 @@ def craft_page(n):
         rlink = ("<a href='/items/%s/'>рецепт «%s»</a>" % (ITEM_SLUG[rk], e(rname))) if rk in ITEM_SLUG else 'рецепт «%s»' % e(rname)
         blocks.append('<section><h2>Как сделать</h2><p>Нужен %s. Из чего: %s.</p>%s%s</section>' % (
             rlink, ing, ('<p class="muted">%s.</p>' % cap('; '.join(how))) if how else '',
-            ''))
+            calc_btn(rk)))
         if drops:
             blocks.append("<p><a class='btn' href='/items/%s/'>С кого падает рецепт</a></p>" % ITEM_SLUG[rk])
     elif CRAFT.get(n) == 'tool':
