@@ -437,7 +437,7 @@ const METRIKA_ID = 115014270;
     for (var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
     (window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
-    ym(METRIKA_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});
+    ym(METRIKA_ID,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
   }
   const goal=(name,params)=>{try{if(METRIKA_ID&&window.ym)ym(METRIKA_ID,'reachGoal',name,params)}catch(e){}};
   const where=el=>el.closest('.top')?'шапка':el.closest('.hero')?'первый экран':el.closest('.final')?'финал':el.closest('.steps')||el.closest('section')&&el.closest('section').querySelector('.steps')?'шаги':'другое';
